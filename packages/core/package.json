@@ -1,7 +1,7 @@
 {
-  "name": "@dhs/core",
+  "name": "@voctica/core",
   "version": "0.1.0",
-  "description": "Domain logic, provider adapters, RAG and session orchestration for Digital Human Studio",
+  "description": "Domain logic, provider adapters, RAG and session orchestration for Voctica",
   "license": "Apache-2.0",
   "type": "module",
   "main": "./dist/index.js",
@@ -14,7 +14,7 @@
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
-    "@dhs/shared": "workspace:*",
+    "@voctica/shared": "workspace:*",
     "zod": "^3.24.1"
   }
 }

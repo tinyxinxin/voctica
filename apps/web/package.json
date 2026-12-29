@@ -1,8 +1,8 @@
 {
-  "name": "@dhs/web",
+  "name": "@voctica/web",
   "version": "0.1.0",
   "private": true,
-  "description": "Digital Human Studio admin console",
+  "description": "Voctica admin console",
   "license": "Apache-2.0",
   "type": "module",
   "scripts": {
@@ -11,8 +11,8 @@
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
-    "@dhs/sdk": "workspace:*",
-    "@dhs/shared": "workspace:*",
+    "@voctica/sdk": "workspace:*",
+    "@voctica/shared": "workspace:*",
     "react": "^18.3.1",
     "react-dom": "^18.3.1"
   },

@@ -1,10 +1,10 @@
 import { randomBytes } from "node:crypto";
-import { newId, sha256Hex } from "@dhs/core";
+import { newId, sha256Hex } from "@voctica/core";
 import { config } from "./config.js";
 import { getCtx, nowIso, row } from "./ctx.js";
 import { hashPassword } from "./password.js";
 
-export const SESSION_COOKIE = "dhs_session";
+export const SESSION_COOKIE = "voctica_session";
 const sessions = new Map<string, { userId: string; createdAt: number }>();
 
 export function ensureBootstrapAdmin(): void {
@@ -14,7 +14,7 @@ export function ensureBootstrapAdmin(): void {
   getCtx()
     .db.prepare("INSERT INTO users (id, username, password_hash, role, created_at) VALUES (?,?,?,?,?)")
     .run(id, config.adminUsername, hashPassword(config.adminPassword), "admin", nowIso());
-  console.log(`[dhs] bootstrap admin created: ${config.adminUsername} (change DHS_ADMIN_PASSWORD)`);
+  console.log(`[voctica] bootstrap admin created: ${config.adminUsername} (change VOCTICA_ADMIN_PASSWORD)`);
 }
 
 export function createSession(userId: string): string {
@@ -39,6 +39,6 @@ export function destroySession(token: string | undefined): void {
 }
 
 export function generateAgentKey(): { plain: string; hash: string; prefix: string } {
-  const plain = `dhs_${randomBytes(24).toString("base64url")}`;
+  const plain = `voc_${randomBytes(24).toString("base64url")}`;
   return { plain, hash: sha256Hex(plain), prefix: plain.slice(0, 10) };
 }

@@ -1,11 +1,11 @@
-import { newId } from "@dhs/core";
-import { maskSecret } from "@dhs/core";
-import { LLM_PRESETS } from "@dhs/shared";
+import { newId } from "@voctica/core";
+import { maskSecret } from "@voctica/core";
+import { LLM_PRESETS } from "@voctica/shared";
 import type { FastifyInstance } from "fastify";
 import { config } from "../config.js";
 import { getCtx, nowIso, row, rows } from "../ctx.js";
 import { assertSafeProviderUrl, badRequest, notFound } from "../util.js";
-import { openAiCompatibleLlm } from "@dhs/core";
+import { openAiCompatibleLlm } from "@voctica/core";
 
 interface LlmBody {
   id?: string;

@@ -7,7 +7,7 @@ import multipart from "@fastify/multipart";
 import fastifyStatic from "@fastify/static";
 import websocket from "@fastify/websocket";
 import { z } from "zod";
-import { APP_NAME, APP_VERSION } from "@dhs/shared";
+import { APP_NAME, APP_VERSION } from "@voctica/shared";
 import { config } from "./config.js";
 import { getCtx, nowIso, row } from "./ctx.js";
 import { SESSION_COOKIE, createSession, destroySession, ensureBootstrapAdmin, getSession } from "./auth.js";

@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="./docs/public/images/banner.svg" alt="Digital Human Studio – セルフホスト型デジタルヒューマンプラットフォーム" width="900">
+  <img src="./docs/public/images/banner.svg" alt="Voctica – セルフホスト型デジタルヒューマンプラットフォーム" width="900">
 </p>
 
 <p align="center">
@@ -15,7 +15,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/tinyxinxin/digital-human-studio/releases/latest"><img src="https://img.shields.io/github/v/release/tinyxinxin/digital-human-studio?color=38bdf8" alt="Release"></a>
+  <a href="https://github.com/tinyxinxin/voctica/releases/latest"><img src="https://img.shields.io/github/v/release/tinyxinxin/voctica?color=38bdf8" alt="Release"></a>
   <a href="https://nodejs.org/"><img src="https://img.shields.io/badge/node-22+-blue.svg" alt="Node"></a>
   <a href="https://www.typescriptlang.org/"><img src="https://img.shields.io/badge/TypeScript-5+-3178c6.svg" alt="TypeScript"></a>
   <a href="./LICENSE"><img src="https://img.shields.io/badge/license-Apache%202.0-green.svg" alt="License"></a>
@@ -35,7 +35,7 @@
 </p>
 
 <p align="center">
-  <img src="./docs/public/images/dashboard.png" alt="Digital Human Studio 管理画面 — エージェント設定">
+  <img src="./docs/public/images/dashboard.png" alt="Voctica 管理画面 — エージェント設定">
 </p>
 
 ## 主な機能
@@ -47,7 +47,7 @@
 5. 🗣️ **任意の音声。** TTS: OpenAI 互換、Edge TTS（無料）、ローカル HTTP、ブラウザー `speechSynthesis`。ASR: OpenAI Whisper 互換、ローカル HTTP、ブラウザー `SpeechRecognition`。
 6. 📚 **引用付きナレッジベース。** PDF / DOCX / Markdown / TXT / HTML をアップロードし、自動でチャンク化・埋め込み。検索テストと回答への出典表示。
 7. 🧩 **ワークフローエディター不要のエージェント。** モデル・プロンプト・ナレッジベース・アバター・音声を設定して公開し、埋め込みスニペットをコピーするだけ。
-8. 🌐 **1 行で埋め込み。** どのページにも `<script src=".../sdk/dhs.iife.js">`、または単体ページ `/embed/<agentKey>`。
+8. 🌐 **1 行で埋め込み。** どのページにも `<script src=".../sdk/voctica.iife.js">`、または単体ページ `/embed/<agentKey>`。
 9. 🐳 **Docker 対応。** `docker compose up` で起動。GPU も Python もモデル重みも不要。
 
 ## クイックスタート
@@ -57,11 +57,11 @@
 macOS / Linux / Windows（Docker Desktop）：
 
 ```bash
-git clone https://github.com/tinyxinxin/digital-human-studio.git
-cd digital-human-studio
-cp .env.example .env       # DHS_MASTER_KEY を設定し、管理者パスワードを変更
+git clone https://github.com/tinyxinxin/voctica.git
+cd voctica
+cp .env.example .env       # VOCTICA_MASTER_KEY を設定し、管理者パスワードを変更
 docker compose up -d --build
-# http://localhost:3000 を開く（DHS_ADMIN_USERNAME / DHS_ADMIN_PASSWORD でログイン）
+# http://localhost:3000 を開く（VOCTICA_ADMIN_USERNAME / VOCTICA_ADMIN_PASSWORD でログイン）
 ```
 
 > localhost 以外ではマイクアクセスに HTTPS が必要です。本番環境では前面にリバースプロキシ（Caddy、Nginx）を置いてください。
@@ -71,15 +71,15 @@ docker compose up -d --build
 必要環境：Node.js >= 22、pnpm >= 10、`ffmpeg` と `ffprobe` が PATH にあること。
 
 ```bash
-git clone https://github.com/tinyxinxin/digital-human-studio.git
-cd digital-human-studio
+git clone https://github.com/tinyxinxin/voctica.git
+cd voctica
 pnpm install
-pnpm --filter @dhs/shared build && pnpm --filter @dhs/core build
-pnpm --filter @dhs/sdk build && pnpm --filter @dhs/web build && pnpm --filter @dhs/server build
-pnpm --filter @dhs/server start
+pnpm --filter @voctica/shared build && pnpm --filter @voctica/core build
+pnpm --filter @voctica/sdk build && pnpm --filter @voctica/web build && pnpm --filter @voctica/server build
+pnpm --filter @voctica/server start
 ```
 
-開発：`pnpm --filter @dhs/server dev`（ポート 3000）と `pnpm --filter @dhs/web dev`（ポート 5173、`/api` をプロキシ）。
+開発：`pnpm --filter @voctica/server dev`（ポート 3000）と `pnpm --filter @voctica/web dev`（ポート 5173、`/api` をプロキシ）。
 
 ## 5 分でエージェントを設定
 
@@ -92,9 +92,9 @@ pnpm --filter @dhs/server start
 ### 埋め込み
 
 ```html
-<script src="https://your-host/sdk/dhs.iife.js"></script>
+<script src="https://your-host/sdk/voctica.iife.js"></script>
 <script>
-  const dh = new DigitalHuman.DigitalHuman({ agentKey: "dhs_...", baseUrl: "https://your-host" });
+  const dh = new Voctica.Voctica({ agentKey: "voc_...", baseUrl: "https://your-host" });
   dh.start();
 </script>
 ```
@@ -154,12 +154,12 @@ pnpm --filter @dhs/server start
 
 | 変数 | 既定値 | 説明 |
 |---|---|---|
-| `DHS_MASTER_KEY` | 開発用既定値 | **必ず設定。** プロバイダー認証情報を暗号化します。変更すると保存済み認証情報は無効になります。 |
-| `DHS_ADMIN_USERNAME` / `DHS_ADMIN_PASSWORD` | `admin` / `admin12345` | 初回起動時の管理者（ユーザーテーブルが空のときのみ作成）。 |
+| `VOCTICA_MASTER_KEY` | 開発用既定値 | **必ず設定。** プロバイダー認証情報を暗号化します。変更すると保存済み認証情報は無効になります。 |
+| `VOCTICA_ADMIN_USERNAME` / `VOCTICA_ADMIN_PASSWORD` | `admin` / `admin12345` | 初回起動時の管理者（ユーザーテーブルが空のときのみ作成）。 |
 | `PORT` / `HOST` | `3000` / `0.0.0.0` | サーバーのリッスンアドレス。 |
-| `DHS_DATA_DIR` / `DHS_DB_PATH` | `./data` / `./data/dhs.sqlite` | メディア、SDK、SQLite の場所。 |
-| `DHS_ALLOW_PRIVATE_PROVIDERS` | `true` | プライベートネットワークのプロバイダー URL を許可（Ollama/vLLM/ローカル TTS 用）。クラウドメタデータのホストは常に拒否。 |
-| `DHS_PUBLIC_URL` | 空 | 埋め込みスニペット生成に使う公開 URL。 |
+| `VOCTICA_DATA_DIR` / `VOCTICA_DB_PATH` | `./data` / `./data/voctica.sqlite` | メディア、SDK、SQLite の場所。 |
+| `VOCTICA_ALLOW_PRIVATE_PROVIDERS` | `true` | プライベートネットワークのプロバイダー URL を許可（Ollama/vLLM/ローカル TTS 用）。クラウドメタデータのホストは常に拒否。 |
+| `VOCTICA_PUBLIC_URL` | 空 | 埋め込みスニペット生成に使う公開 URL。 |
 | `LOG_LEVEL` | `info` | pino のログレベル。 |
 
 ## 既知の制限（v0.1）
@@ -172,7 +172,7 @@ pnpm --filter @dhs/server start
 
 ## セキュリティ
 
-- プロバイダーの API キーは AES-256-GCM（`DHS_MASTER_KEY`）で暗号化し、API はマスク値（`****abcd`）のみ返します。
+- プロバイダーの API キーは AES-256-GCM（`VOCTICA_MASTER_KEY`）で暗号化し、API はマスク値（`****abcd`）のみ返します。
 - ブラウザーはプロバイダーの認証情報を受け取りません。すべてのモデル・音声呼び出しはサーバー経由です。
 - エージェントの埋め込みキーはハッシュ保存され、オリジン制限・レート制限・削除が可能です。
 - アップロードはサイズ制限・MIME 検査・UUID 名で保存。`/media/` にディレクトリリスティングはありません。
@@ -194,8 +194,8 @@ Issue と Pull Request を歓迎します。一番の助けは、エンドツー
 
 ```bash
 pnpm install
-pnpm --filter @dhs/shared build && pnpm --filter @dhs/core build
-pnpm --filter @dhs/sdk build && pnpm --filter @dhs/web build && pnpm --filter @dhs/server build
+pnpm --filter @voctica/shared build && pnpm --filter @voctica/core build
+pnpm --filter @voctica/sdk build && pnpm --filter @voctica/web build && pnpm --filter @voctica/server build
 pnpm test
 ```
 
@@ -212,7 +212,7 @@ pnpm test
 
 <div align="center">
 
-[![Star History Chart](https://api.star-history.com/svg?repos=tinyxinxin/digital-human-studio&type=Date)](https://star-history.com/#tinyxinxin/digital-human-studio&Date)
+[![Star History Chart](https://api.star-history.com/svg?repos=tinyxinxin/voctica&type=Date)](https://star-history.com/#tinyxinxin/voctica&Date)
 
 </div>
 

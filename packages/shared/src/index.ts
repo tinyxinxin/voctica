@@ -1,4 +1,4 @@
-export const APP_NAME = "Digital Human Studio";
+export const APP_NAME = "Voctica";
 export const APP_VERSION = "0.1.0";
 
 export type ProviderKind = "llm" | "embedding" | "tts" | "asr";

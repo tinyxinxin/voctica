@@ -1,8 +1,8 @@
 export type SdkState = "idle" | "listening" | "thinking" | "speaking" | "error";
 export type SdkEvent = "ready" | "state" | "asr" | "reply" | "audio" | "error";
 
-export interface DigitalHumanOptions {
-  /** Agent embed key (dhs_...). */
+export interface VocticaOptions {
+  /** Agent embed key (voc_...). */
   agentKey: string;
   /** API base URL; defaults to the script's origin. */
   baseUrl?: string;

@@ -1,7 +1,7 @@
 {
-  "name": "@dhs/server",
+  "name": "@voctica/server",
   "version": "0.1.0",
-  "description": "Digital Human Studio server: management API, session WebSocket, RAG and provider proxy",
+  "description": "Voctica server: management API, session WebSocket, RAG and provider proxy",
   "license": "Apache-2.0",
   "type": "module",
   "main": "./dist/index.js",
@@ -12,8 +12,8 @@
     "start": "node dist/index.js"
   },
   "dependencies": {
-    "@dhs/core": "workspace:*",
-    "@dhs/shared": "workspace:*",
+    "@voctica/core": "workspace:*",
+    "@voctica/shared": "workspace:*",
     "@fastify/cookie": "^10.0.1",
     "@fastify/cors": "^10.0.2",
     "@fastify/multipart": "^9.0.3",

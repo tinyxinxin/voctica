@@ -1,6 +1,6 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { chunkText, newId, openAiCompatibleEmbedding, cosine } from "@dhs/core";
+import { chunkText, newId, openAiCompatibleEmbedding, cosine } from "@voctica/core";
 import type { FastifyInstance } from "fastify";
 import { config } from "../config.js";
 import { getCtx, nowIso, row, rows } from "../ctx.js";

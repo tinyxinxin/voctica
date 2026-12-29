@@ -9,7 +9,7 @@ import {
   type ChatMessage,
   type ProviderConfig,
   type SearchHit
-} from "@dhs/core";
+} from "@voctica/core";
 import { getCtx, row, rows } from "../ctx.js";
 
 export interface RuntimeAgent {
@@ -111,7 +111,7 @@ export function loadRuntimeAgent(id: string): RuntimeAgent | null {
 /** Retrieves knowledge snippets across the agent's linked knowledge bases. */
 export async function retrieve(agent: RuntimeAgent, query: string): Promise<SearchHit[]> {
   if (agent.kbIds.length === 0 || !agent.llm) return [];
-  const { openAiCompatibleEmbedding } = await import("@dhs/core");
+  const { openAiCompatibleEmbedding } = await import("@voctica/core");
   const hits: SearchHit[] = [];
   for (const kbId of agent.kbIds) {
     const kb = row<any>("SELECT * FROM knowledge_bases WHERE id=?", [kbId]);

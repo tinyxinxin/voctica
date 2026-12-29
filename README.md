@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="./docs/public/images/banner.svg" alt="Digital Human Studio – self-hosted digital human platform" width="900">
+  <img src="./docs/public/images/banner.svg" alt="Voctica – self-hosted digital human platform" width="900">
 </p>
 
 <p align="center">
@@ -15,7 +15,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/tinyxinxin/digital-human-studio/releases/latest"><img src="https://img.shields.io/github/v/release/tinyxinxin/digital-human-studio?color=38bdf8" alt="Release"></a>
+  <a href="https://github.com/tinyxinxin/voctica/releases/latest"><img src="https://img.shields.io/github/v/release/tinyxinxin/voctica?color=38bdf8" alt="Release"></a>
   <a href="https://nodejs.org/"><img src="https://img.shields.io/badge/node-22+-blue.svg" alt="Node"></a>
   <a href="https://www.typescriptlang.org/"><img src="https://img.shields.io/badge/TypeScript-5+-3178c6.svg" alt="TypeScript"></a>
   <a href="./LICENSE"><img src="https://img.shields.io/badge/license-Apache%202.0-green.svg" alt="License"></a>
@@ -35,7 +35,7 @@
 </p>
 
 <p align="center">
-  <img src="./docs/public/images/dashboard.png" alt="Digital Human Studio admin console — agent configuration">
+  <img src="./docs/public/images/dashboard.png" alt="Voctica admin console — agent configuration">
 </p>
 
 ## Key Features
@@ -47,7 +47,7 @@
 5. 🗣️ **Any voice.** TTS: OpenAI-compatible, Edge TTS (free), local HTTP, browser `speechSynthesis`. ASR: OpenAI Whisper-compatible, local HTTP, browser `SpeechRecognition`.
 6. 📚 **Knowledge base with citations.** Upload PDF / DOCX / Markdown / TXT / HTML, auto-chunk and embed, test retrieval, and cite sources in answers.
 7. 🧩 **Agents without a workflow editor.** Configure model, prompt, knowledge bases, avatar and voice; publish and copy an embed snippet. Nothing else to wire up.
-8. 🌐 **One-line embed.** `<script src=".../sdk/dhs.iife.js">` on any page, or open the standalone page `/embed/<agentKey>`.
+8. 🌐 **One-line embed.** `<script src=".../sdk/voctica.iife.js">` on any page, or open the standalone page `/embed/<agentKey>`.
 9. 🐳 **Docker-ready.** `docker compose up` and go; no GPU, no Python, no model weights.
 
 ## Quick Start
@@ -57,11 +57,11 @@
 macOS / Linux / Windows (Docker Desktop):
 
 ```bash
-git clone https://github.com/tinyxinxin/digital-human-studio.git
-cd digital-human-studio
-cp .env.example .env       # set DHS_MASTER_KEY and change the admin password
+git clone https://github.com/tinyxinxin/voctica.git
+cd voctica
+cp .env.example .env       # set VOCTICA_MASTER_KEY and change the admin password
 docker compose up -d --build
-# open http://localhost:3000 (login with DHS_ADMIN_USERNAME / DHS_ADMIN_PASSWORD)
+# open http://localhost:3000 (login with VOCTICA_ADMIN_USERNAME / VOCTICA_ADMIN_PASSWORD)
 ```
 
 > HTTPS is required for microphone access on any non-localhost host. Put a reverse proxy (Caddy, Nginx) in front in production.
@@ -71,19 +71,19 @@ docker compose up -d --build
 Requirements: Node.js >= 22, pnpm >= 10, `ffmpeg` and `ffprobe` on PATH.
 
 ```bash
-git clone https://github.com/tinyxinxin/digital-human-studio.git
-cd digital-human-studio
+git clone https://github.com/tinyxinxin/voctica.git
+cd voctica
 pnpm install
-pnpm --filter @dhs/shared build && pnpm --filter @dhs/core build
-pnpm --filter @dhs/sdk build && pnpm --filter @dhs/web build && pnpm --filter @dhs/server build
-pnpm --filter @dhs/server start
+pnpm --filter @voctica/shared build && pnpm --filter @voctica/core build
+pnpm --filter @voctica/sdk build && pnpm --filter @voctica/web build && pnpm --filter @voctica/server build
+pnpm --filter @voctica/server start
 ```
 
-Development: `pnpm --filter @dhs/server dev` (port 3000) and `pnpm --filter @dhs/web dev` (port 5173, proxies `/api`).
+Development: `pnpm --filter @voctica/server dev` (port 3000) and `pnpm --filter @voctica/web dev` (port 5173, proxies `/api`).
 
 **More deployment notes**
 
-Docker builds run `pnpm --filter @dhs/sdk build` which copies the browser bundle into `apps/server/public/sdk/`. PDF extraction uses `pdftotext` (poppler) and DOCX uses `unzip` when available — both are installed in the Docker image. On bare metal, install `ffmpeg`, `poppler-utils` (or `poppler`) and `unzip` for the full feature set.
+Docker builds run `pnpm --filter @voctica/sdk build` which copies the browser bundle into `apps/server/public/sdk/`. PDF extraction uses `pdftotext` (poppler) and DOCX uses `unzip` when available — both are installed in the Docker image. On bare metal, install `ffmpeg`, `poppler-utils` (or `poppler`) and `unzip` for the full feature set.
 
 ## Configure an agent in 5 minutes
 
@@ -96,9 +96,9 @@ Docker builds run `pnpm --filter @dhs/sdk build` which copies the browser bundle
 ### Embed it
 
 ```html
-<script src="https://your-host/sdk/dhs.iife.js"></script>
+<script src="https://your-host/sdk/voctica.iife.js"></script>
 <script>
-  const dh = new DigitalHuman.DigitalHuman({ agentKey: "dhs_...", baseUrl: "https://your-host" });
+  const dh = new Voctica.Voctica({ agentKey: "voc_...", baseUrl: "https://your-host" });
   dh.start();
 </script>
 ```
@@ -160,12 +160,12 @@ See [docs/architecture.md](./docs/architecture.md) for the full request flow, se
 
 | Variable | Default | Description |
 |---|---|---|
-| `DHS_MASTER_KEY` | dev value | **Set this.** Encrypts provider credentials at rest; changing it invalidates stored credentials. |
-| `DHS_ADMIN_USERNAME` / `DHS_ADMIN_PASSWORD` | `admin` / `admin12345` | Bootstrap admin, created only when the user table is empty. |
+| `VOCTICA_MASTER_KEY` | dev value | **Set this.** Encrypts provider credentials at rest; changing it invalidates stored credentials. |
+| `VOCTICA_ADMIN_USERNAME` / `VOCTICA_ADMIN_PASSWORD` | `admin` / `admin12345` | Bootstrap admin, created only when the user table is empty. |
 | `PORT` / `HOST` | `3000` / `0.0.0.0` | Server listen address. |
-| `DHS_DATA_DIR` / `DHS_DB_PATH` | `./data` / `./data/dhs.sqlite` | Media, SDK files and SQLite location. |
-| `DHS_ALLOW_PRIVATE_PROVIDERS` | `true` | Allow provider URLs on private networks (Ollama/vLLM/local TTS). Cloud metadata hosts are always blocked. |
-| `DHS_PUBLIC_URL` | empty | Base URL used in generated embed snippets. |
+| `VOCTICA_DATA_DIR` / `VOCTICA_DB_PATH` | `./data` / `./data/voctica.sqlite` | Media, SDK files and SQLite location. |
+| `VOCTICA_ALLOW_PRIVATE_PROVIDERS` | `true` | Allow provider URLs on private networks (Ollama/vLLM/local TTS). Cloud metadata hosts are always blocked. |
+| `VOCTICA_PUBLIC_URL` | empty | Base URL used in generated embed snippets. |
 | `LOG_LEVEL` | `info` | pino log level. |
 
 ## Known limitations (v0.1)
@@ -178,7 +178,7 @@ See [docs/architecture.md](./docs/architecture.md) for the full request flow, se
 
 ## Security notes
 
-- Provider API keys are encrypted with AES-256-GCM using `DHS_MASTER_KEY` and returned only masked (`****abcd`).
+- Provider API keys are encrypted with AES-256-GCM using `VOCTICA_MASTER_KEY` and returned only masked (`****abcd`).
 - The browser never receives provider credentials; all model/voice calls are proxied by the server.
 - Agent embed keys are stored hashed, can be restricted to origins and rate-limited, and can be deleted at any time.
 - Uploads are size-limited, MIME-sniffed and stored under UUID names; media is served from `/media/` without directory listing.
@@ -206,8 +206,8 @@ Issues and Pull Requests are always welcome! The fastest way to help is to try i
 
 ```bash
 pnpm install
-pnpm --filter @dhs/shared build && pnpm --filter @dhs/core build
-pnpm --filter @dhs/sdk build && pnpm --filter @dhs/web build && pnpm --filter @dhs/server build
+pnpm --filter @voctica/shared build && pnpm --filter @voctica/core build
+pnpm --filter @voctica/sdk build && pnpm --filter @voctica/web build && pnpm --filter @voctica/server build
 pnpm test
 ```
 
@@ -234,7 +234,7 @@ Thanks to everyone who tries it, opens issues, records demo clips and sends PRs 
 
 <div align="center">
 
-[![Star History Chart](https://api.star-history.com/svg?repos=tinyxinxin/digital-human-studio&type=Date)](https://star-history.com/#tinyxinxin/digital-human-studio&Date)
+[![Star History Chart](https://api.star-history.com/svg?repos=tinyxinxin/voctica&type=Date)](https://star-history.com/#tinyxinxin/voctica&Date)
 
 </div>
 

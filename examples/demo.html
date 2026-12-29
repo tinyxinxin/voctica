@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Digital Human Studio — demo</title>
+  <title>Voctica — demo</title>
   <style>
     body { font-family: system-ui, sans-serif; margin: 0; background: #f5f7fb; color: #1a2230; }
     main { max-width: 680px; margin: 48px auto; padding: 0 20px; }
@@ -13,11 +13,11 @@
 </head>
 <body>
   <main>
-    <h1>Digital Human Studio — demo page</h1>
+    <h1>Voctica — demo page</h1>
     <p>This page embeds the SDK. Replace <code>AGENT_KEY</code> and <code>BASE_URL</code>, serve this file from any origin allowed by the key, and the bubble appears bottom-right.</p>
-    <pre>&lt;script src="https://your-host/sdk/dhs.iife.js"&gt;&lt;/script&gt;
+    <pre>&lt;script src="https://your-host/sdk/voctica.iife.js"&gt;&lt;/script&gt;
 &lt;script&gt;
-  const dh = new DigitalHuman.DigitalHuman({ agentKey: "AGENT_KEY", baseUrl: "https://your-host" });
+  const dh = new Voctica.Voctica({ agentKey: "AGENT_KEY", baseUrl: "https://your-host" });
   dh.start();
 &lt;/script&gt;</pre>
     <p>Standalone page: <code>https://your-host/embed/AGENT_KEY</code></p>
@@ -28,10 +28,10 @@
     if (q.get("key")) {
       const base = q.get("base") || location.origin;
       const s = document.createElement("script");
-      s.src = base + "/sdk/dhs.iife.js";
+      s.src = base + "/sdk/voctica.iife.js";
       s.onload = function () {
-        const api = window.DigitalHuman;
-        const Ctor = api && (api.DigitalHuman || api);
+        const api = window.Voctica;
+        const Ctor = api && (api.Voctica || api);
         const dh = new Ctor({ agentKey: q.get("key"), baseUrl: base });
         dh.start();
       };

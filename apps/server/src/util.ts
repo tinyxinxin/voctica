@@ -33,7 +33,7 @@ export function assertSafeProviderUrl(raw: string, allowPrivate: boolean): void 
   const blocked = ["169.254.169.254", "metadata.google.internal", "metadata", "fd00:ec2::254"];
   if (blocked.includes(host)) throw badRequest("base_url points to a blocked metadata host");
   if (host === "localhost" || host === "127.0.0.1" || host === "::1" || host.startsWith("192.168.") || host.startsWith("10.") || host.startsWith("172.16.") || /^172\.(1[6-9]|2\d|3[01])\./.test(host)) {
-    if (!allowPrivate) throw badRequest("private network base_url is disabled by DHS_ALLOW_PRIVATE_PROVIDERS=false");
+    if (!allowPrivate) throw badRequest("private network base_url is disabled by VOCTICA_ALLOW_PRIVATE_PROVIDERS=false");
   }
 }
 

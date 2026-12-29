@@ -1,7 +1,7 @@
 import { execFileSync } from "node:child_process";
 import { mkdirSync, unlinkSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { newId } from "@dhs/core";
+import { newId } from "@voctica/core";
 import type { FastifyInstance } from "fastify";
 import { config, mediaDir } from "../config.js";
 import { getCtx, nowIso, row, rows } from "../ctx.js";

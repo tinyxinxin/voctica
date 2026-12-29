@@ -139,7 +139,7 @@ export function Agents() {
           {embedKey && (
             <div className="card">
               <div className="card-head"><h3>嵌入代码</h3><span className="muted">Key 仅显示一次，请妥善保存</span></div>
-              <pre>{`<!-- 1) 引入 SDK（由服务端托管） -->\n<script src="${location.origin}/sdk/dhs.iife.js"></script>\n<!-- 2) 初始化 -->\n<script>\n  const dh = new DigitalHuman.DigitalHuman({ agentKey: "${embedKey}", baseUrl: "${location.origin}" });\n  dh.start();\n</script>\n<!-- 或独立页面：${location.origin}/embed/${embedKey} -->`}</pre>
+              <pre>{`<!-- 1) 引入 SDK（由服务端托管） -->\n<script src="${location.origin}/sdk/voctica.iife.js"></script>\n<!-- 2) 初始化 -->\n<script>\n  const dh = new Voctica.Voctica({ agentKey: "${embedKey}", baseUrl: "${location.origin}" });\n  dh.start();\n</script>\n<!-- 或独立页面：${location.origin}/embed/${embedKey} -->`}</pre>
             </div>
           )}
 

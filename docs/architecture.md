@@ -4,11 +4,11 @@
 
 | Piece | Location | Responsibility |
 |---|---|---|
-| `@dhs/server` | `apps/server` | Fastify HTTP API, session WebSocket, static admin/SDK/embed pages, media storage |
-| `@dhs/web` | `apps/web` | React admin console (static build served by the server at `/`) |
-| `@dhs/core` | `packages/core` | Domain logic: crypto, SQLite schema, provider adapters, chunking, retrieval, prompt building |
-| `@dhs/shared` | `packages/shared` | Provider presets and constants |
-| `@dhs/sdk` | `packages/sdk` | Browser SDK: WebGL2 chroma key, avatar player, audio queue, WebSocket client |
+| `@voctica/server` | `apps/server` | Fastify HTTP API, session WebSocket, static admin/SDK/embed pages, media storage |
+| `@voctica/web` | `apps/web` | React admin console (static build served by the server at `/`) |
+| `@voctica/core` | `packages/core` | Domain logic: crypto, SQLite schema, provider adapters, chunking, retrieval, prompt building |
+| `@voctica/shared` | `packages/shared` | Provider presets and constants |
+| `@voctica/sdk` | `packages/sdk` | Browser SDK: WebGL2 chroma key, avatar player, audio queue, WebSocket client |
 
 ## Request flow
 
@@ -51,4 +51,4 @@ See `apps/server/src/../../packages/core/src/db.ts` (tables: users, settings, ll
 
 ## Secrets
 
-`DHS_MASTER_KEY` → SHA-256 → AES-256-GCM key. Stored value format `v1:<iv>:<tag>:<ciphertext>`. API responses never include plaintext keys; list endpoints return `****abcd`.
+`VOCTICA_MASTER_KEY` → SHA-256 → AES-256-GCM key. Stored value format `v1:<iv>:<tag>:<ciphertext>`. API responses never include plaintext keys; list endpoints return `****abcd`.

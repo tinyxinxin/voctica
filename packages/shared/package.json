@@ -1,7 +1,7 @@
 {
-  "name": "@dhs/shared",
+  "name": "@voctica/shared",
   "version": "0.1.0",
-  "description": "Shared constants, types and i18n strings for Digital Human Studio",
+  "description": "Shared constants, types and i18n strings for Voctica",
   "license": "Apache-2.0",
   "type": "module",
   "main": "./dist/index.js",

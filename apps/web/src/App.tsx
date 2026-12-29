@@ -16,10 +16,10 @@ const NAV: Array<{ id: Page; label: string; icon: IconName; hint: string }> = [
 ];
 
 function useTheme(): [string, () => void] {
-  const [theme, setTheme] = useState<string>(() => localStorage.getItem("dhs-theme") ?? "light");
+  const [theme, setTheme] = useState<string>(() => localStorage.getItem("voctica-theme") ?? "light");
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
-    localStorage.setItem("dhs-theme", theme);
+    localStorage.setItem("voctica-theme", theme);
   }, [theme]);
   return [theme, () => setTheme((t) => (t === "dark" ? "light" : "dark"))];
 }
@@ -40,9 +40,9 @@ export function App() {
     <div className="app">
       <nav className="side">
         <div className="side-brand">
-          <div className="side-logo">D</div>
+          <div className="side-logo">V</div>
           <h1>
-            Digital Human Studio
+            Voctica
             <small>自托管数字人平台</small>
           </h1>
         </div>
@@ -105,9 +105,9 @@ function Login({ onLogin, theme, onToggleTheme }: { onLogin: (u: any) => void; t
     <div className="login-wrap">
       <div className="login card">
         <div className="login-brand">
-          <div className="side-logo">D</div>
+          <div className="side-logo">V</div>
           <div>
-            <h2>Digital Human Studio</h2>
+            <h2>Voctica</h2>
             <p className="sub">登录到管理后台</p>
           </div>
           <button className="theme-toggle" title="切换深浅色" onClick={onToggleTheme}>

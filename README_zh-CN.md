@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="./docs/public/images/banner.svg" alt="数字人工作室 – 自托管数字人平台" width="900">
+  <img src="./docs/public/images/banner.svg" alt="Voctica – 自托管数字人平台" width="900">
 </p>
 
 <p align="center">
@@ -15,7 +15,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/tinyxinxin/digital-human-studio/releases/latest"><img src="https://img.shields.io/github/v/release/tinyxinxin/digital-human-studio?color=38bdf8" alt="Release"></a>
+  <a href="https://github.com/tinyxinxin/voctica/releases/latest"><img src="https://img.shields.io/github/v/release/tinyxinxin/voctica?color=38bdf8" alt="Release"></a>
   <a href="https://nodejs.org/"><img src="https://img.shields.io/badge/node-22+-blue.svg" alt="Node"></a>
   <a href="https://www.typescriptlang.org/"><img src="https://img.shields.io/badge/TypeScript-5+-3178c6.svg" alt="TypeScript"></a>
   <a href="./LICENSE"><img src="https://img.shields.io/badge/license-Apache%202.0-green.svg" alt="License"></a>
@@ -35,7 +35,7 @@
 </p>
 
 <p align="center">
-  <img src="./docs/public/images/dashboard.png" alt="数字人工作室管理后台 — 智能体配置">
+  <img src="./docs/public/images/dashboard.png" alt="Voctica管理后台 — 智能体配置">
 </p>
 
 ## 核心特性
@@ -47,7 +47,7 @@
 5. 🗣️ **任意语音。** TTS：OpenAI 兼容、Edge TTS（免费）、本地 HTTP、浏览器 `speechSynthesis`。ASR：OpenAI Whisper 兼容、本地 HTTP、浏览器 `SpeechRecognition`。
 6. 📚 **带引用的知识库。** 上传 PDF / DOCX / Markdown / TXT / HTML，自动分块与向量化，检索测试，回答标注来源。
 7. 🧩 **不配工作流的智能体。** 配置模型、提示词、知识库、形象与声音，发布后复制嵌入代码即可，没有别的要接。
-8. 🌐 **一行嵌入。** 任意页面加 `<script src=".../sdk/dhs.iife.js">`，或直接打开独立页面 `/embed/<agentKey>`。
+8. 🌐 **一行嵌入。** 任意页面加 `<script src=".../sdk/voctica.iife.js">`，或直接打开独立页面 `/embed/<agentKey>`。
 9. 🐳 **Docker 就绪。** `docker compose up` 即用；不需要 GPU、Python 或模型权重。
 
 ## 快速开始
@@ -57,11 +57,11 @@
 macOS / Linux / Windows（Docker Desktop）：
 
 ```bash
-git clone https://github.com/tinyxinxin/digital-human-studio.git
-cd digital-human-studio
-cp .env.example .env       # 设置 DHS_MASTER_KEY 并修改管理员密码
+git clone https://github.com/tinyxinxin/voctica.git
+cd voctica
+cp .env.example .env       # 设置 VOCTICA_MASTER_KEY 并修改管理员密码
 docker compose up -d --build
-# 打开 http://localhost:3000（用 DHS_ADMIN_USERNAME / DHS_ADMIN_PASSWORD 登录）
+# 打开 http://localhost:3000（用 VOCTICA_ADMIN_USERNAME / VOCTICA_ADMIN_PASSWORD 登录）
 ```
 
 > 在非 localhost 主机上，麦克风权限需要 HTTPS。生产环境请在前面加反向代理（Caddy、Nginx）。
@@ -71,19 +71,19 @@ docker compose up -d --build
 要求：Node.js >= 22、pnpm >= 10，`ffmpeg`、`ffprobe` 在 PATH 中。
 
 ```bash
-git clone https://github.com/tinyxinxin/digital-human-studio.git
-cd digital-human-studio
+git clone https://github.com/tinyxinxin/voctica.git
+cd voctica
 pnpm install
-pnpm --filter @dhs/shared build && pnpm --filter @dhs/core build
-pnpm --filter @dhs/sdk build && pnpm --filter @dhs/web build && pnpm --filter @dhs/server build
-pnpm --filter @dhs/server start
+pnpm --filter @voctica/shared build && pnpm --filter @voctica/core build
+pnpm --filter @voctica/sdk build && pnpm --filter @voctica/web build && pnpm --filter @voctica/server build
+pnpm --filter @voctica/server start
 ```
 
-开发：`pnpm --filter @dhs/server dev`（3000 端口）与 `pnpm --filter @dhs/web dev`（5173 端口，代理 `/api`）。
+开发：`pnpm --filter @voctica/server dev`（3000 端口）与 `pnpm --filter @voctica/web dev`（5173 端口，代理 `/api`）。
 
 **更多部署说明**
 
-Docker 构建会执行 `pnpm --filter @dhs/sdk build`，把浏览器包复制到 `apps/server/public/sdk/`。PDF 提取使用 `pdftotext`（poppler），DOCX 使用 `unzip`——镜像中已安装。裸机部署请安装 `ffmpeg`、`poppler-utils`（或 `poppler`）和 `unzip` 以获得完整功能。
+Docker 构建会执行 `pnpm --filter @voctica/sdk build`，把浏览器包复制到 `apps/server/public/sdk/`。PDF 提取使用 `pdftotext`（poppler），DOCX 使用 `unzip`——镜像中已安装。裸机部署请安装 `ffmpeg`、`poppler-utils`（或 `poppler`）和 `unzip` 以获得完整功能。
 
 ## 5 分钟配置一个智能体
 
@@ -96,9 +96,9 @@ Docker 构建会执行 `pnpm --filter @dhs/sdk build`，把浏览器包复制到
 ### 嵌入
 
 ```html
-<script src="https://your-host/sdk/dhs.iife.js"></script>
+<script src="https://your-host/sdk/voctica.iife.js"></script>
 <script>
-  const dh = new DigitalHuman.DigitalHuman({ agentKey: "dhs_...", baseUrl: "https://your-host" });
+  const dh = new Voctica.Voctica({ agentKey: "voc_...", baseUrl: "https://your-host" });
   dh.start();
 </script>
 ```
@@ -160,12 +160,12 @@ Docker 构建会执行 `pnpm --filter @dhs/sdk build`，把浏览器包复制到
 
 | 变量 | 默认值 | 说明 |
 |---|---|---|
-| `DHS_MASTER_KEY` | 开发默认值 | **务必设置。** 用于加密供应商凭据；变更后已存凭据失效。 |
-| `DHS_ADMIN_USERNAME` / `DHS_ADMIN_PASSWORD` | `admin` / `admin12345` | 首次启动创建的管理员（仅当用户表为空时）。 |
+| `VOCTICA_MASTER_KEY` | 开发默认值 | **务必设置。** 用于加密供应商凭据；变更后已存凭据失效。 |
+| `VOCTICA_ADMIN_USERNAME` / `VOCTICA_ADMIN_PASSWORD` | `admin` / `admin12345` | 首次启动创建的管理员（仅当用户表为空时）。 |
 | `PORT` / `HOST` | `3000` / `0.0.0.0` | 服务监听地址。 |
-| `DHS_DATA_DIR` / `DHS_DB_PATH` | `./data` / `./data/dhs.sqlite` | 媒体、SDK 文件与 SQLite 位置。 |
-| `DHS_ALLOW_PRIVATE_PROVIDERS` | `true` | 允许供应商地址指向内网（Ollama/vLLM/本地 TTS）。云元数据地址始终禁止。 |
-| `DHS_PUBLIC_URL` | 空 | 生成嵌入代码时使用的站点地址。 |
+| `VOCTICA_DATA_DIR` / `VOCTICA_DB_PATH` | `./data` / `./data/voctica.sqlite` | 媒体、SDK 文件与 SQLite 位置。 |
+| `VOCTICA_ALLOW_PRIVATE_PROVIDERS` | `true` | 允许供应商地址指向内网（Ollama/vLLM/本地 TTS）。云元数据地址始终禁止。 |
+| `VOCTICA_PUBLIC_URL` | 空 | 生成嵌入代码时使用的站点地址。 |
 | `LOG_LEVEL` | `info` | pino 日志级别。 |
 
 ## 已知限制（v0.1）
@@ -178,7 +178,7 @@ Docker 构建会执行 `pnpm --filter @dhs/sdk build`，把浏览器包复制到
 
 ## 安全说明
 
-- 供应商 API Key 使用 AES-256-GCM（`DHS_MASTER_KEY`）加密存储，接口只返回掩码（`****abcd`）。
+- 供应商 API Key 使用 AES-256-GCM（`VOCTICA_MASTER_KEY`）加密存储，接口只返回掩码（`****abcd`）。
 - 浏览器永远拿不到供应商凭据；所有模型与语音调用由服务端代理。
 - 智能体嵌入 Key 以哈希存储，可限制来源域名、可限流、可随时删除。
 - 上传有大小限制、MIME 嗅探，媒体按 UUID 命名存放；`/media/` 不提供目录列表。
@@ -206,8 +206,8 @@ Docker 构建会执行 `pnpm --filter @dhs/sdk build`，把浏览器包复制到
 
 ```bash
 pnpm install
-pnpm --filter @dhs/shared build && pnpm --filter @dhs/core build
-pnpm --filter @dhs/sdk build && pnpm --filter @dhs/web build && pnpm --filter @dhs/server build
+pnpm --filter @voctica/shared build && pnpm --filter @voctica/core build
+pnpm --filter @voctica/sdk build && pnpm --filter @voctica/web build && pnpm --filter @voctica/server build
 pnpm test
 ```
 
@@ -234,7 +234,7 @@ pnpm test
 
 <div align="center">
 
-[![Star History Chart](https://api.star-history.com/svg?repos=tinyxinxin/digital-human-studio&type=Date)](https://star-history.com/#tinyxinxin/digital-human-studio&Date)
+[![Star History Chart](https://api.star-history.com/svg?repos=tinyxinxin/voctica&type=Date)](https://star-history.com/#tinyxinxin/voctica&Date)
 
 </div>
 

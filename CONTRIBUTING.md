@@ -13,8 +13,8 @@ The fastest way to help is to try it end to end and report where the voice loop,
 
 ```bash
 pnpm install
-pnpm --filter @dhs/shared build && pnpm --filter @dhs/core build
-pnpm --filter @dhs/sdk build && pnpm --filter @dhs/web build && pnpm --filter @dhs/server build
+pnpm --filter @voctica/shared build && pnpm --filter @voctica/core build
+pnpm --filter @voctica/sdk build && pnpm --filter @voctica/web build && pnpm --filter @voctica/server build
 pnpm test
 ```
 

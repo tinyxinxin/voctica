@@ -34,7 +34,7 @@ export async function extractText(buffer: Buffer, mime: string, filename: string
 }
 
 function extractPdf(buffer: Buffer): string {
-  const dir = mkdtempSync(join(tmpdir(), "dhs-pdf-"));
+  const dir = mkdtempSync(join(tmpdir(), "voctica-pdf-"));
   const file = join(dir, "doc.pdf");
   try {
     writeFileSync(file, buffer);
@@ -67,7 +67,7 @@ function fallbackPdfText(buffer: Buffer): string {
 }
 
 function extractDocx(buffer: Buffer): string {
-  const dir = mkdtempSync(join(tmpdir(), "dhs-docx-"));
+  const dir = mkdtempSync(join(tmpdir(), "voctica-docx-"));
   const file = join(dir, "doc.docx");
   try {
     writeFileSync(file, buffer);

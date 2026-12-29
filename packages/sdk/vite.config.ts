@@ -4,9 +4,9 @@ export default defineConfig({
   build: {
     lib: {
       entry: "src/index.ts",
-      name: "DigitalHuman",
+      name: "Voctica",
       formats: ["es", "iife"],
-      fileName: (format) => (format === "es" ? "dhs.js" : "dhs.iife.js")
+      fileName: (format) => (format === "es" ? "voctica.js" : "voctica.iife.js")
     },
     emptyOutDir: false,
     sourcemap: true

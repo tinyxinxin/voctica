@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="300" viewBox="0 0 1200 300" role="img" aria-label="Digital Human Studio – self-hosted digital human platform">
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="300" viewBox="0 0 1200 300" role="img" aria-label="Voctica – self-hosted digital human platform">
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0" stop-color="#0f172a"/>
@@ -19,7 +19,7 @@
     <rect x="118" y="30" width="36" height="24" rx="10" fill="#22c55e"/>
     <circle cx="148" cy="42" r="5" fill="#0f172a"/>
   </g>
-  <text x="270" y="140" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="58" font-weight="800" fill="#f8fafc">Digital Human Studio</text>
+  <text x="270" y="140" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="58" font-weight="800" fill="#f8fafc">Voctica</text>
   <text x="272" y="188" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="24" fill="#cbd5e1">Self-hosted digital humans · green-screen videos · WebGL2 chroma key · any LLM / TTS / ASR</text>
   <text x="272" y="230" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="19" fill="#7dd3fc">Admin console  ·  Knowledge base  ·  Agent config  ·  Embeddable SDK</text>
 </svg>

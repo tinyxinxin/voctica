@@ -1,11 +1,11 @@
 {
-  "name": "@dhs/sdk",
+  "name": "@voctica/sdk",
   "version": "0.1.0",
-  "description": "Browser SDK for Digital Human Studio: realtime chroma key, idle/talking video state machine, TTS playback and a WebSocket session client",
+  "description": "Browser SDK for Voctica: realtime chroma key, idle/talking video state machine, TTS playback and a WebSocket session client",
   "license": "Apache-2.0",
   "type": "module",
-  "main": "./dist/dhs.js",
-  "module": "./dist/dhs.js",
+  "main": "./dist/voctica.js",
+  "module": "./dist/voctica.js",
   "types": "./dist/index.d.ts",
   "files": [
     "dist"

@@ -1,6 +1,6 @@
 import { ChromaKeyRenderer } from "./chroma.js";
 import { AvatarPlayer } from "./avatar.js";
-import { SessionClient, AudioQueue, type AgentPublicConfig, type DigitalHumanOptions, type SdkEvent, type SdkState, type SessionResponse } from "./session.js";
+import { SessionClient, AudioQueue, type AgentPublicConfig, type VocticaOptions, type SdkEvent, type SdkState, type SessionResponse } from "./session.js";
 import { createMicRecorder } from "./mic.js";
 
 interface UILabels {
@@ -20,8 +20,8 @@ const LABELS: Record<string, UILabels> = {
   en: { placeholder: "Type a question or tap the mic", listening: "Listening…", thinking: "Thinking…", speaking: "Speaking…", startMic: "Hold to talk", stopMic: "Release to send", send: "Send", interrupt: "Interrupt", error: "Something went wrong" }
 };
 
-export class DigitalHuman {
-  private opts: DigitalHumanOptions;
+export class Voctica {
+  private opts: VocticaOptions;
   private root: HTMLElement;
   private canvas!: HTMLCanvasElement;
   private captions!: HTMLElement;
@@ -41,57 +41,57 @@ export class DigitalHuman {
   private agent!: AgentPublicConfig;
   private speakingUntil = 0;
 
-  constructor(opts: DigitalHumanOptions) {
+  constructor(opts: VocticaOptions) {
     this.opts = opts;
     this.labels = LABELS[opts.lang ?? "zh"] ?? LABELS.zh;
     const mount = typeof opts.mount === "string" ? (document.querySelector(opts.mount) as HTMLElement | null) : opts.mount;
     this.root = document.createElement("div");
-    this.root.className = "dhs-root";
+    this.root.className = "voc-root";
     this.root.dataset.position = opts.position ?? "bottom-right";
     this.root.innerHTML = `
       <style>
-        .dhs-root{position:fixed;right:20px;bottom:20px;width:360px;max-width:calc(100vw - 24px);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Segoe UI",Helvetica,Arial,sans-serif;z-index:2147483000}
-        .dhs-root[data-position="bottom-left"]{left:20px;right:auto}
-        .dhs-root[data-position="inline"]{position:relative;right:auto;bottom:auto;left:auto;z-index:auto;width:100%}
-        .dhs-card{background:var(--dhs-surface,#1a1a1a);color:var(--dhs-text,#f4f6f8);border-radius:12px;overflow:hidden;box-shadow:0 8px 28px rgba(0,0,0,.28)}
-        .dhs-stage{position:relative;width:100%;aspect-ratio:9/16;max-height:70vh;background:radial-gradient(circle at 50% 30%,rgba(255,255,255,.07),transparent 70%)}
-        .dhs-stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
-        .dhs-caption{position:absolute;left:12px;right:12px;bottom:12px;padding:8px 12px;border-radius:8px;background:rgba(0,0,0,.58);font-size:14px;line-height:1.5;max-height:42%;overflow:auto;white-space:pre-wrap}
-        .dhs-caption:empty{display:none}
-        .dhs-status{position:absolute;left:12px;top:12px;padding:3px 10px;border-radius:999px;background:rgba(0,0,0,.55);font-size:12px}
-        .dhs-status:empty{display:none}
-        .dhs-bar{display:flex;gap:8px;padding:10px;align-items:center;background:var(--dhs-surface,#1a1a1a)}
-        .dhs-bar input{flex:1;min-width:0;padding:9px 11px;border-radius:8px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06);color:inherit;font-size:14px;outline:none}
-        .dhs-bar input:focus{border-color:var(--dhs-primary,#00c29a);box-shadow:0 0 0 2px rgba(0,194,154,.18)}
-        .dhs-bar button{padding:9px 12px;border-radius:8px;border:0;cursor:pointer;font-size:14px;background:var(--dhs-primary,#00c29a);color:#fff}
-        .dhs-bar button:hover{filter:brightness(1.06)}
-        .dhs-bar button.dhs-secondary{background:rgba(255,255,255,.14)}
-        .dhs-bar button:disabled{opacity:.45;cursor:not-allowed}
+        .voc-root{position:fixed;right:20px;bottom:20px;width:360px;max-width:calc(100vw - 24px);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Segoe UI",Helvetica,Arial,sans-serif;z-index:2147483000}
+        .voc-root[data-position="bottom-left"]{left:20px;right:auto}
+        .voc-root[data-position="inline"]{position:relative;right:auto;bottom:auto;left:auto;z-index:auto;width:100%}
+        .voc-card{background:var(--voc-surface,#1a1a1a);color:var(--voc-text,#f4f6f8);border-radius:12px;overflow:hidden;box-shadow:0 8px 28px rgba(0,0,0,.28)}
+        .voc-stage{position:relative;width:100%;aspect-ratio:9/16;max-height:70vh;background:radial-gradient(circle at 50% 30%,rgba(255,255,255,.07),transparent 70%)}
+        .voc-stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+        .voc-caption{position:absolute;left:12px;right:12px;bottom:12px;padding:8px 12px;border-radius:8px;background:rgba(0,0,0,.58);font-size:14px;line-height:1.5;max-height:42%;overflow:auto;white-space:pre-wrap}
+        .voc-caption:empty{display:none}
+        .voc-status{position:absolute;left:12px;top:12px;padding:3px 10px;border-radius:999px;background:rgba(0,0,0,.55);font-size:12px}
+        .voc-status:empty{display:none}
+        .voc-bar{display:flex;gap:8px;padding:10px;align-items:center;background:var(--voc-surface,#1a1a1a)}
+        .voc-bar input{flex:1;min-width:0;padding:9px 11px;border-radius:8px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06);color:inherit;font-size:14px;outline:none}
+        .voc-bar input:focus{border-color:var(--voc-primary,#00c29a);box-shadow:0 0 0 2px rgba(0,194,154,.18)}
+        .voc-bar button{padding:9px 12px;border-radius:8px;border:0;cursor:pointer;font-size:14px;background:var(--voc-primary,#00c29a);color:#fff}
+        .voc-bar button:hover{filter:brightness(1.06)}
+        .voc-bar button.voc-secondary{background:rgba(255,255,255,.14)}
+        .voc-bar button:disabled{opacity:.45;cursor:not-allowed}
       </style>
-      <div class="dhs-card">
-        <div class="dhs-stage">
+      <div class="voc-card">
+        <div class="voc-stage">
           <canvas></canvas>
-          <div class="dhs-status"></div>
-          <div class="dhs-caption"></div>
+          <div class="voc-status"></div>
+          <div class="voc-caption"></div>
         </div>
-        <div class="dhs-bar">
-          <button class="dhs-mic" type="button">${this.labels.startMic}</button>
-          <button class="dhs-interrupt dhs-secondary" type="button" style="display:none">${this.labels.interrupt}</button>
+        <div class="voc-bar">
+          <button class="voc-mic" type="button">${this.labels.startMic}</button>
+          <button class="voc-interrupt voc-secondary" type="button" style="display:none">${this.labels.interrupt}</button>
           <input type="text" placeholder="${this.labels.placeholder}" />
-          <button class="dhs-send" type="button">${this.labels.send}</button>
+          <button class="voc-send" type="button">${this.labels.send}</button>
         </div>
       </div>`;
     (mount ?? document.body).appendChild(this.root);
     this.canvas = this.root.querySelector("canvas") as HTMLCanvasElement;
-    this.captions = this.root.querySelector(".dhs-caption") as HTMLElement;
-    this.statusEl = this.root.querySelector(".dhs-status") as HTMLElement;
+    this.captions = this.root.querySelector(".voc-caption") as HTMLElement;
+    this.statusEl = this.root.querySelector(".voc-status") as HTMLElement;
     this.input = this.root.querySelector("input") as HTMLInputElement;
-    this.micBtn = this.root.querySelector(".dhs-mic") as HTMLButtonElement;
-    this.interruptBtn = this.root.querySelector(".dhs-interrupt") as HTMLButtonElement;
+    this.micBtn = this.root.querySelector(".voc-mic") as HTMLButtonElement;
+    this.interruptBtn = this.root.querySelector(".voc-interrupt") as HTMLButtonElement;
     if (opts.theme) {
-      this.root.style.setProperty("--dhs-primary", opts.theme.primary ?? "#00c29a");
-      this.root.style.setProperty("--dhs-surface", opts.theme.surface ?? "#1a1a1a");
-      this.root.style.setProperty("--dhs-text", opts.theme.text ?? "#f4f6f8");
+      this.root.style.setProperty("--voc-primary", opts.theme.primary ?? "#00c29a");
+      this.root.style.setProperty("--voc-surface", opts.theme.surface ?? "#1a1a1a");
+      this.root.style.setProperty("--voc-text", opts.theme.text ?? "#f4f6f8");
     }
     if (opts.textInput === false) this.input.style.display = "none";
     this.bindEvents();
@@ -128,10 +128,10 @@ export class DigitalHuman {
     const data = (await res.json()) as SessionResponse;
     this.agent = data.agent;
     const av = data.agent.avatar;
-    this.avatar = new AvatarPlayer(this.root.querySelector(".dhs-stage") as HTMLElement, { idle: av?.idle ?? null, talking: av?.talking ?? null, coverUrl: av?.coverUrl ?? null });
+    this.avatar = new AvatarPlayer(this.root.querySelector(".voc-stage") as HTMLElement, { idle: av?.idle ?? null, talking: av?.talking ?? null, coverUrl: av?.coverUrl ?? null });
     this.renderer = new ChromaKeyRenderer(this.canvas, { keyColor: av?.keyColor ?? "#00B140", threshold: av?.chroma?.threshold ?? 0.16, feather: av?.chroma?.feather ?? 0.06, despill: av?.chroma?.despill ?? 0.35 });
     const fit = () => {
-      const rect = this.root.querySelector(".dhs-stage")!.getBoundingClientRect();
+      const rect = this.root.querySelector(".voc-stage")!.getBoundingClientRect();
       const w = Math.min(1280, Math.max(320, Math.round(rect.width * Math.min(2, devicePixelRatio || 1))));
       const h = Math.round(w * (rect.height / Math.max(1, rect.width)));
       this.renderer.resize(w, h);
@@ -197,7 +197,7 @@ export class DigitalHuman {
       this.captions.textContent = "";
       this.session?.send({ type: "text", text });
     };
-    (this.root.querySelector(".dhs-send") as HTMLButtonElement).addEventListener("click", submit);
+    (this.root.querySelector(".voc-send") as HTMLButtonElement).addEventListener("click", submit);
     this.input.addEventListener("keydown", (e) => {
       if (e.key === "Enter") submit();
     });

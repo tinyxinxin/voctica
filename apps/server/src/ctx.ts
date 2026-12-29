@@ -1,6 +1,6 @@
 import { mkdirSync } from "node:fs";
 import { DatabaseSync } from "node:sqlite";
-import { SecretBox, openDatabase } from "@dhs/core";
+import { SecretBox, openDatabase } from "@voctica/core";
 import { config, mediaDir, uploadsDir } from "./config.js";
 
 export interface Ctx {

@@ -1,6 +1,6 @@
-import { newId } from "@dhs/core";
-import { maskSecret } from "@dhs/core";
-import { ASR_PRESETS, TTS_PRESETS } from "@dhs/shared";
+import { newId } from "@voctica/core";
+import { maskSecret } from "@voctica/core";
+import { ASR_PRESETS, TTS_PRESETS } from "@voctica/shared";
 import type { FastifyInstance } from "fastify";
 import { config } from "../config.js";
 import { getCtx, nowIso, row, rows } from "../ctx.js";
@@ -90,7 +90,7 @@ export function registerVoiceRoutes(app: FastifyInstance): void {
     const cfg = voiceConfigFromRow(existing);
     if (existing.vendor === "browser") return { ok: true, note: "browser voices are provided by the client browser" };
     if (existing.kind === "tts") {
-      const { openAiTts, edgeTts, localHttpTts } = await import("@dhs/core");
+      const { openAiTts, edgeTts, localHttpTts } = await import("@voctica/core");
       const provider = existing.vendor === "openai" ? openAiTts : existing.vendor === "edge" ? edgeTts : localHttpTts;
       return provider.test ? provider.test(cfg) : { ok: Boolean(cfg.baseUrl) };
     }
@@ -102,7 +102,7 @@ export function registerVoiceRoutes(app: FastifyInstance): void {
     const existing = row<any>("SELECT * FROM voice_providers WHERE id=?", [id]);
     if (!existing) throw notFound("voice provider not found");
     if (existing.kind !== "tts") return { items: [] };
-    const { openAiTts, edgeTts } = await import("@dhs/core");
+    const { openAiTts, edgeTts } = await import("@voctica/core");
     const provider = existing.vendor === "edge" ? edgeTts : existing.vendor === "openai" ? openAiTts : null;
     const voices = provider?.voices ? await provider.voices(voiceConfigFromRow(existing)) : [];
     return { items: voices };

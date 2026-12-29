@@ -18,9 +18,9 @@ jobs:
       - name: Install ffmpeg and poppler
         run: sudo apt-get update && sudo apt-get install -y ffmpeg poppler-utils unzip
       - run: pnpm install --frozen-lockfile
-      - run: pnpm --filter @dhs/shared build
-      - run: pnpm --filter @dhs/core build
-      - run: pnpm --filter @dhs/sdk build
-      - run: pnpm --filter @dhs/web build
-      - run: pnpm --filter @dhs/server build
+      - run: pnpm --filter @voctica/shared build
+      - run: pnpm --filter @voctica/core build
+      - run: pnpm --filter @voctica/sdk build
+      - run: pnpm --filter @voctica/web build
+      - run: pnpm --filter @voctica/server build
       - run: pnpm test

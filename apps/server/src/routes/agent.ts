@@ -1,4 +1,4 @@
-import { newId, sha256Hex } from "@dhs/core";
+import { newId, sha256Hex } from "@voctica/core";
 import type { FastifyInstance } from "fastify";
 import { getCtx, nowIso, row, rows } from "../ctx.js";
 import { badRequest, notFound } from "../util.js";

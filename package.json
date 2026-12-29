@@ -1,8 +1,8 @@
 {
-  "name": "digital-human-studio-workspace",
+  "name": "voctica-workspace",
   "private": true,
   "version": "0.1.0",
-  "description": "Self-hosted digital human studio: knowledge base, agents, avatar videos, TTS/ASR providers and an embeddable browser SDK",
+  "description": "Self-hosted Voctica: knowledge base, agents, avatar videos, TTS/ASR providers and an embeddable browser SDK",
   "license": "Apache-2.0",
   "packageManager": "pnpm@10.34.9",
   "engines": {
@@ -13,8 +13,8 @@
     "test": "vitest run",
     "typecheck": "pnpm -r typecheck",
     "dev": "pnpm -r --parallel dev",
-    "dev:server": "pnpm --filter @dhs/server dev",
-    "dev:web": "pnpm --filter @dhs/web dev"
+    "dev:server": "pnpm --filter @voctica/server dev",
+    "dev:web": "pnpm --filter @voctica/web dev"
   },
   "devDependencies": {
     "@types/node": "^22.10.0",

@@ -1,18 +1,18 @@
 services:
-  dhs:
+  voctica:
     build: .
-    image: digital-human-studio:latest
+    image: voctica:latest
     ports:
       - "3000:3000"
     environment:
       NODE_ENV: production
       PORT: "3000"
-      DHS_DATA_DIR: /app/data
-      DHS_DB_PATH: /app/data/dhs.sqlite
-      DHS_MASTER_KEY: "${DHS_MASTER_KEY:-change-me-to-a-long-random-secret-string}"
-      DHS_ADMIN_USERNAME: "${DHS_ADMIN_USERNAME:-admin}"
-      DHS_ADMIN_PASSWORD: "${DHS_ADMIN_PASSWORD:-admin12345}"
-      DHS_ALLOW_PRIVATE_PROVIDERS: "${DHS_ALLOW_PRIVATE_PROVIDERS:-true}"
+      VOCTICA_DATA_DIR: /app/data
+      VOCTICA_DB_PATH: /app/data/voctica.sqlite
+      VOCTICA_MASTER_KEY: "${VOCTICA_MASTER_KEY:-change-me-to-a-long-random-secret-string}"
+      VOCTICA_ADMIN_USERNAME: "${VOCTICA_ADMIN_USERNAME:-admin}"
+      VOCTICA_ADMIN_PASSWORD: "${VOCTICA_ADMIN_PASSWORD:-admin12345}"
+      VOCTICA_ALLOW_PRIVATE_PROVIDERS: "${VOCTICA_ALLOW_PRIVATE_PROVIDERS:-true}"
     volumes:
       - ./data:/app/data
     restart: unless-stopped

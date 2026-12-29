@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="./docs/public/images/banner.svg" alt="Digital Human Studio – selbst gehostete Digital-Human-Plattform" width="900">
+  <img src="./docs/public/images/banner.svg" alt="Voctica – selbst gehostete Digital-Human-Plattform" width="900">
 </p>
 
 <p align="center">
@@ -15,7 +15,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/tinyxinxin/digital-human-studio/releases/latest"><img src="https://img.shields.io/github/v/release/tinyxinxin/digital-human-studio?color=38bdf8" alt="Release"></a>
+  <a href="https://github.com/tinyxinxin/voctica/releases/latest"><img src="https://img.shields.io/github/v/release/tinyxinxin/voctica?color=38bdf8" alt="Release"></a>
   <a href="https://nodejs.org/"><img src="https://img.shields.io/badge/node-22+-blue.svg" alt="Node"></a>
   <a href="https://www.typescriptlang.org/"><img src="https://img.shields.io/badge/TypeScript-5+-3178c6.svg" alt="TypeScript"></a>
   <a href="./LICENSE"><img src="https://img.shields.io/badge/license-Apache%202.0-green.svg" alt="License"></a>
@@ -35,7 +35,7 @@
 </p>
 
 <p align="center">
-  <img src="./docs/public/images/dashboard.png" alt="Digital Human Studio Admin-Konsole — Agent-Konfiguration">
+  <img src="./docs/public/images/dashboard.png" alt="Voctica Admin-Konsole — Agent-Konfiguration">
 </p>
 
 ## Hauptfunktionen
@@ -47,7 +47,7 @@
 5. 🗣️ **Beliebige Stimme.** TTS: OpenAI-kompatibel, Edge TTS (kostenlos), lokales HTTP, Browser-`speechSynthesis`. ASR: OpenAI-Whisper-kompatibel, lokales HTTP, Browser-`SpeechRecognition`.
 6. 📚 **Wissensbasis mit Quellenangaben.** PDF / DOCX / Markdown / TXT / HTML hochladen, automatisch chunken und einbetten, Suche testen, Quellen in Antworten nennen.
 7. 🧩 **Agenten ohne Workflow-Editor.** Modell, Prompt, Wissensbasen, Avatar und Stimme konfigurieren, veröffentlichen und den Embed-Snippet kopieren.
-8. 🌐 **Ein-Zeilen-Einbindung.** `<script src=".../sdk/dhs.iife.js">` auf jeder Seite oder die eigenständige Seite `/embed/<agentKey>`.
+8. 🌐 **Ein-Zeilen-Einbindung.** `<script src=".../sdk/voctica.iife.js">` auf jeder Seite oder die eigenständige Seite `/embed/<agentKey>`.
 9. 🐳 **Docker-fertig.** `docker compose up` und läuft; kein GPU, kein Python, keine Modellgewichte.
 
 ## Schnellstart
@@ -57,11 +57,11 @@
 macOS / Linux / Windows (Docker Desktop):
 
 ```bash
-git clone https://github.com/tinyxinxin/digital-human-studio.git
-cd digital-human-studio
-cp .env.example .env       # DHS_MASTER_KEY setzen und Admin-Passwort ändern
+git clone https://github.com/tinyxinxin/voctica.git
+cd voctica
+cp .env.example .env       # VOCTICA_MASTER_KEY setzen und Admin-Passwort ändern
 docker compose up -d --build
-# http://localhost:3000 öffnen (Login mit DHS_ADMIN_USERNAME / DHS_ADMIN_PASSWORD)
+# http://localhost:3000 öffnen (Login mit VOCTICA_ADMIN_USERNAME / VOCTICA_ADMIN_PASSWORD)
 ```
 
 > Für Mikrofonzugriff auf jedem Nicht-localhost-Host ist HTTPS erforderlich. In Produktion einen Reverse-Proxy (Caddy, Nginx) davorsetzen.
@@ -71,15 +71,15 @@ docker compose up -d --build
 Voraussetzungen: Node.js >= 22, pnpm >= 10, `ffmpeg` und `ffprobe` im PATH.
 
 ```bash
-git clone https://github.com/tinyxinxin/digital-human-studio.git
-cd digital-human-studio
+git clone https://github.com/tinyxinxin/voctica.git
+cd voctica
 pnpm install
-pnpm --filter @dhs/shared build && pnpm --filter @dhs/core build
-pnpm --filter @dhs/sdk build && pnpm --filter @dhs/web build && pnpm --filter @dhs/server build
-pnpm --filter @dhs/server start
+pnpm --filter @voctica/shared build && pnpm --filter @voctica/core build
+pnpm --filter @voctica/sdk build && pnpm --filter @voctica/web build && pnpm --filter @voctica/server build
+pnpm --filter @voctica/server start
 ```
 
-Entwicklung: `pnpm --filter @dhs/server dev` (Port 3000) und `pnpm --filter @dhs/web dev` (Port 5173, proxyt `/api`).
+Entwicklung: `pnpm --filter @voctica/server dev` (Port 3000) und `pnpm --filter @voctica/web dev` (Port 5173, proxyt `/api`).
 
 ## Agent in 5 Minuten konfigurieren
 
@@ -92,9 +92,9 @@ Entwicklung: `pnpm --filter @dhs/server dev` (Port 3000) und `pnpm --filter @dhs
 ### Einbetten
 
 ```html
-<script src="https://your-host/sdk/dhs.iife.js"></script>
+<script src="https://your-host/sdk/voctica.iife.js"></script>
 <script>
-  const dh = new DigitalHuman.DigitalHuman({ agentKey: "dhs_...", baseUrl: "https://your-host" });
+  const dh = new Voctica.Voctica({ agentKey: "voc_...", baseUrl: "https://your-host" });
   dh.start();
 </script>
 ```
@@ -154,12 +154,12 @@ Details zu Ablauf, Session-Protokoll und Rendering in [docs/architecture.md](./d
 
 | Variable | Standard | Beschreibung |
 |---|---|---|
-| `DHS_MASTER_KEY` | Dev-Wert | **Setzen.** Verschlüsselt Provider-Zugangsdaten; ändern macht gespeicherte Zugangsdaten ungültig. |
-| `DHS_ADMIN_USERNAME` / `DHS_ADMIN_PASSWORD` | `admin` / `admin12345` | Bootstrap-Admin, wird nur bei leerer Benutzertabelle angelegt. |
+| `VOCTICA_MASTER_KEY` | Dev-Wert | **Setzen.** Verschlüsselt Provider-Zugangsdaten; ändern macht gespeicherte Zugangsdaten ungültig. |
+| `VOCTICA_ADMIN_USERNAME` / `VOCTICA_ADMIN_PASSWORD` | `admin` / `admin12345` | Bootstrap-Admin, wird nur bei leerer Benutzertabelle angelegt. |
 | `PORT` / `HOST` | `3000` / `0.0.0.0` | Listen-Adresse des Servers. |
-| `DHS_DATA_DIR` / `DHS_DB_PATH` | `./data` / `./data/dhs.sqlite` | Ort für Medien, SDK und SQLite. |
-| `DHS_ALLOW_PRIVATE_PROVIDERS` | `true` | Provider-URLs im privaten Netz erlauben (Ollama/vLLM/lokales TTS). Cloud-Metadaten-Hosts sind immer gesperrt. |
-| `DHS_PUBLIC_URL` | leer | Basis-URL für generierte Embed-Snippets. |
+| `VOCTICA_DATA_DIR` / `VOCTICA_DB_PATH` | `./data` / `./data/voctica.sqlite` | Ort für Medien, SDK und SQLite. |
+| `VOCTICA_ALLOW_PRIVATE_PROVIDERS` | `true` | Provider-URLs im privaten Netz erlauben (Ollama/vLLM/lokales TTS). Cloud-Metadaten-Hosts sind immer gesperrt. |
+| `VOCTICA_PUBLIC_URL` | leer | Basis-URL für generierte Embed-Snippets. |
 | `LOG_LEVEL` | `info` | pino-Loglevel. |
 
 ## Bekannte Einschränkungen (v0.1)
@@ -172,7 +172,7 @@ Details zu Ablauf, Session-Protokoll und Rendering in [docs/architecture.md](./d
 
 ## Sicherheit
 
-- Provider-API-Keys werden mit AES-256-GCM (`DHS_MASTER_KEY`) verschlüsselt und nur maskiert (`****abcd`) zurückgegeben.
+- Provider-API-Keys werden mit AES-256-GCM (`VOCTICA_MASTER_KEY`) verschlüsselt und nur maskiert (`****abcd`) zurückgegeben.
 - Der Browser erhält niemals Provider-Zugangsdaten; alle Modell- und Sprachaufrufe laufen über den Server.
 - Agent-Embed-Keys werden gehasht gespeichert, können auf Origins beschränkt, rate-limitiert und jederzeit gelöscht werden.
 - Uploads sind größenbeschränkt, MIME-geprüft und unter UUID-Namen gespeichert; `/media/` listet keine Verzeichnisse.
@@ -194,8 +194,8 @@ Issues und Pull Requests sind willkommen! Am meisten hilft es, wenn du es einmal
 
 ```bash
 pnpm install
-pnpm --filter @dhs/shared build && pnpm --filter @dhs/core build
-pnpm --filter @dhs/sdk build && pnpm --filter @dhs/web build && pnpm --filter @dhs/server build
+pnpm --filter @voctica/shared build && pnpm --filter @voctica/core build
+pnpm --filter @voctica/sdk build && pnpm --filter @voctica/web build && pnpm --filter @voctica/server build
 pnpm test
 ```
 
@@ -212,7 +212,7 @@ Danke an alle, die testen, Issues öffnen, Demo-Clips aufnehmen und PRs schicken
 
 <div align="center">
 
-[![Star History Chart](https://api.star-history.com/svg?repos=tinyxinxin/digital-human-studio&type=Date)](https://star-history.com/#tinyxinxin/digital-human-studio&Date)
+[![Star History Chart](https://api.star-history.com/svg?repos=tinyxinxin/voctica&type=Date)](https://star-history.com/#tinyxinxin/voctica&Date)
 
 </div>
 

@@ -1,14 +1,14 @@
 import { createCipheriv, createDecipheriv, createHash, randomBytes } from "node:crypto";
 
 /**
- * AES-256-GCM secret box. The master key comes from DHS_MASTER_KEY (base64 or any
+ * AES-256-GCM secret box. The master key comes from VOCTICA_MASTER_KEY (base64 or any
  * string, hashed to 32 bytes). Ciphertext format: v1:<iv_b64>:<tag_b64>:<data_b64>.
  */
 export class SecretBox {
   private readonly key: Buffer;
 
   constructor(masterKey: string) {
-    if (!masterKey || masterKey.length < 16) throw new Error("DHS_MASTER_KEY must be at least 16 characters");
+    if (!masterKey || masterKey.length < 16) throw new Error("VOCTICA_MASTER_KEY must be at least 16 characters");
     this.key = createHash("sha256").update(masterKey).digest();
   }
 

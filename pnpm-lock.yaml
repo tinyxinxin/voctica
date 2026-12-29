@@ -23,10 +23,10 @@ importers:
 
   apps/server:
     dependencies:
-      '@dhs/core':
+      '@voctica/core':
         specifier: workspace:*
         version: link:../../packages/core
-      '@dhs/shared':
+      '@voctica/shared':
         specifier: workspace:*
         version: link:../../packages/shared
       '@fastify/cookie':
@@ -62,10 +62,10 @@ importers:
 
   apps/web:
     dependencies:
-      '@dhs/sdk':
+      '@voctica/sdk':
         specifier: workspace:*
         version: link:../../packages/sdk
-      '@dhs/shared':
+      '@voctica/shared':
         specifier: workspace:*
         version: link:../../packages/shared
       react:
@@ -90,7 +90,7 @@ importers:
 
   packages/core:
     dependencies:
-      '@dhs/shared':
+      '@voctica/shared':
         specifier: workspace:*
         version: link:../shared
       zod:

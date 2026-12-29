@@ -6,7 +6,7 @@ COPY package.json pnpm-workspace.yaml pnpm-lock.yaml tsconfig.base.json vitest.c
 COPY packages ./packages
 COPY apps ./apps
 RUN pnpm install --frozen-lockfile
-RUN pnpm --filter @dhs/shared build && pnpm --filter @dhs/core build && pnpm --filter @dhs/sdk build && pnpm --filter @dhs/web build && pnpm --filter @dhs/server build
+RUN pnpm --filter @voctica/shared build && pnpm --filter @voctica/core build && pnpm --filter @voctica/sdk build && pnpm --filter @voctica/web build && pnpm --filter @voctica/server build
 
 FROM node:22-bookworm-slim AS runtime
 WORKDIR /app

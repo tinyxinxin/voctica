@@ -9,8 +9,8 @@ interface WsLike {
 }
 type WebSocket = WsLike;
 
-import { newId, sha256Hex, splitSentences, openAiCompatibleLlm, openAiAsr } from "@dhs/core";
-import type { ChatMessage } from "@dhs/core";
+import { newId, sha256Hex, splitSentences, openAiCompatibleLlm, openAiAsr } from "@voctica/core";
+import type { ChatMessage } from "@voctica/core";
 import { getCtx, nowIso, row, rows } from "../ctx.js";
 import { loadRuntimeAgent, retrieve, buildMessages, answerStream, type RuntimeAgent } from "./runtime-core.js";
 
@@ -71,7 +71,7 @@ export function registerRuntimeRoutes(app: FastifyInstance): void {
   /** SDK entry: exchange agent key for a session + public config. */
   app.post("/api/v1/session", async (req, reply) => {
     const body = (req.body as any) ?? {};
-    const plain = body.key ?? req.headers["x-dhs-key"];
+    const plain = body.key ?? req.headers["x-voctica-key"];
     const key = findKeyByPlain(plain);
     if (!key) { reply.code(401); return { error: "invalid_key" }; }
     if (!checkOrigin(key, req.headers.origin ?? body.origin)) { reply.code(403); return { error: "origin_not_allowed" }; }
