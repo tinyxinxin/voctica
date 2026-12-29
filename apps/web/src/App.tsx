@@ -5,15 +5,19 @@ import { Knowledge } from "./pages/Knowledge.js";
 import { Avatars } from "./pages/Avatars.js";
 import { Agents } from "./pages/Agents.js";
 import { Icon, type IconName } from "./components/Icon.js";
+import { LogoLockup } from "./components/Logo.js";
+import { I18nProvider, LangSwitch, useI18n } from "./i18n.js";
 
-type Page = "providers" | "knowledge" | "avatars" | "agents";
+type Page = "agents" | "knowledge" | "avatars" | "providers";
 
-const NAV: Array<{ id: Page; label: string; icon: IconName; hint: string }> = [
-  { id: "agents", label: "智能体", icon: "agent", hint: "配置大模型、提示词与知识库" },
-  { id: "knowledge", label: "知识库", icon: "knowledge", hint: "上传文档、检索测试" },
-  { id: "avatars", label: "形象管理", icon: "avatar", hint: "绿幕视频、封面与切换预览" },
-  { id: "providers", label: "大模型 / 语音", icon: "providers", hint: "LLM、TTS、ASR 供应商" }
+const NAV: Array<{ id: Page; labelKey: any; hintKey: any; icon: IconName }> = [
+  { id: "agents", labelKey: "nav.agents", hintKey: "nav.agents.hint", icon: "agent" },
+  { id: "knowledge", labelKey: "nav.knowledge", hintKey: "nav.knowledge.hint", icon: "knowledge" },
+  { id: "avatars", labelKey: "nav.avatars", hintKey: "nav.avatars.hint", icon: "avatar" },
+  { id: "providers", labelKey: "nav.providers", hintKey: "nav.providers.hint", icon: "providers" }
 ];
+
+const VERSION = "0.1.0";
 
 function useTheme(): [string, () => void] {
   const [theme, setTheme] = useState<string>(() => localStorage.getItem("voctica-theme") ?? "light");
@@ -24,60 +28,70 @@ function useTheme(): [string, () => void] {
   return [theme, () => setTheme((t) => (t === "dark" ? "light" : "dark"))];
 }
 
-export function App() {
+function Shell() {
   const [user, setUser] = useState<any>(undefined);
   const [page, setPage] = useState<Page>("agents");
   const [theme, toggleTheme] = useTheme();
+  const { t } = useI18n();
+
   useEffect(() => {
     api.get("/api/me").then((r) => setUser(r.user)).catch(() => setUser(null));
   }, []);
 
-  if (user === undefined) return <div className="login-wrap"><div className="muted">加载中…</div></div>;
-  if (!user) return <Login onLogin={setUser} theme={theme} onToggleTheme={toggleTheme} />;
+  if (user === undefined) {
+    return (
+      <div className="login-wrap">
+        <div className="login-pane" style={{ gridColumn: "1 / -1" }}>
+          <div className="muted">{t("loading")}</div>
+        </div>
+      </div>
+    );
+  }
+  if (!user) return <Login onLogin={setUser} />;
 
   const current = NAV.find((n) => n.id === page)!;
   return (
     <div className="app">
       <nav className="side">
         <div className="side-brand">
-          <div className="side-logo">V</div>
-          <h1>
-            Voctica
-            <small>自托管数字人平台</small>
-          </h1>
+          <LogoLockup size={34} dark subtitle={t("app.subtitle")} />
         </div>
-        <div className="side-label">工作台</div>
+        <div className="side-label">{t("nav.workspace")}</div>
         {NAV.slice(0, 1).map((n) => (
           <a key={n.id} className={`nav ${page === n.id ? "active" : ""}`} onClick={() => setPage(n.id)}>
-            <Icon name={n.icon} />
-            <span>{n.label}</span>
+            <Icon name={n.icon} size={17} />
+            <span>{t(n.labelKey)}</span>
           </a>
         ))}
-        <div className="side-label">资产与配置</div>
+        <div className="side-label">{t("nav.content")}</div>
         {NAV.slice(1).map((n) => (
           <a key={n.id} className={`nav ${page === n.id ? "active" : ""}`} onClick={() => setPage(n.id)}>
-            <Icon name={n.icon} />
-            <span>{n.label}</span>
+            <Icon name={n.icon} size={17} />
+            <span>{t(n.labelKey)}</span>
           </a>
         ))}
         <div className="spacer" />
         <div className="side-foot">
+          <div className="side-tools">
+            <LangSwitch />
+            <button className="side-theme" title={t("theme.toggle")} onClick={toggleTheme}>
+              <Icon name={theme === "dark" ? "sun" : "moon"} size={15} />
+            </button>
+          </div>
           <a className="nav logout" onClick={async () => { await api.post("/api/auth/logout"); location.reload(); }}>
-            <Icon name="logout" />
-            <span>退出登录 · {user.username}</span>
+            <Icon name="logout" size={16} />
+            <span>{t("nav.signout", { user: user.username })}</span>
           </a>
+          <div className="side-version">Voctica v{VERSION}</div>
         </div>
       </nav>
       <main className="main">
         <div className="page">
           <div className="page-head">
             <div>
-              <h2>{current.label}</h2>
-              <p>{current.hint}</p>
+              <h2>{t(current.labelKey)}</h2>
+              <p>{t(current.hintKey)}</p>
             </div>
-            <button className="theme-toggle" title="切换深浅色" onClick={toggleTheme}>
-              <Icon name={theme === "dark" ? "sun" : "moon"} />
-            </button>
           </div>
           {page === "providers" && <Providers />}
           {page === "knowledge" && <Knowledge />}
@@ -89,37 +103,85 @@ export function App() {
   );
 }
 
-function Login({ onLogin, theme, onToggleTheme }: { onLogin: (u: any) => void; theme: string; onToggleTheme: () => void }) {
+function Login({ onLogin }: { onLogin: (u: any) => void }) {
   const [username, setUsername] = useState("admin");
   const [password, setPassword] = useState("");
   const [err, setErr] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [theme, toggleTheme] = useTheme();
+  const { t } = useI18n();
   const submit = async () => {
+    if (busy) return;
+    setErr(""); setBusy(true);
     try {
       const r = await api.post("/api/auth/login", { username, password });
       onLogin(r.user);
     } catch (e) {
       setErr((e as Error).message);
+    } finally {
+      setBusy(false);
     }
   };
   return (
     <div className="login-wrap">
-      <div className="login card">
-        <div className="login-brand">
-          <div className="side-logo">V</div>
-          <div>
-            <h2>Voctica</h2>
-            <p className="sub">登录到管理后台</p>
+      <div className="login-hero">
+        <div className="hero-grid" />
+        <div className="hero-top">
+          <LogoLockup size={40} dark subtitle={t("login.heroTagline")} />
+          <h1>
+            {t("login.heroTitle1")}
+            <br />
+            {t("login.heroTitle2Prefix")}
+            <em>{t("login.heroTitle2Em")}</em>
+          </h1>
+          <p className="lead">{t("login.heroLead")}</p>
+          <div className="hero-points">
+            <div className="hero-point"><Icon name="sparkles" size={16} /> {t("login.point.hologram")}</div>
+            <div className="hero-point"><Icon name="speaker" size={16} /> {t("login.point.voice")}</div>
+            <div className="hero-point"><Icon name="knowledge" size={16} /> {t("login.point.rag")}</div>
+            <div className="hero-point"><Icon name="link" size={16} /> {t("login.point.embed")}</div>
           </div>
-          <button className="theme-toggle" title="切换深浅色" onClick={onToggleTheme}>
-            <Icon name={theme === "dark" ? "sun" : "moon"} />
+        </div>
+        <div className="hero-foot">{t("login.heroFoot")}</div>
+      </div>
+      <div className="login-pane">
+        <div className="login-tools">
+          <LangSwitch />
+          <button className="theme-toggle" title={t("theme.toggle")} onClick={toggleTheme}>
+            <Icon name={theme === "dark" ? "sun" : "moon"} size={16} />
           </button>
         </div>
-        <div className="field"><label>用户名</label><input value={username} onChange={(e) => setUsername(e.target.value)} /></div>
-        <div className="field"><label>密码</label><input type="password" value={password} onChange={(e) => setPassword(e.target.value)} onKeyDown={(e) => e.key === "Enter" && submit()} /></div>
-        {err && <div className="err" style={{ marginBottom: 8 }}>{err}</div>}
-        <button className="btn" onClick={submit}>登录</button>
-        <p className="muted">首次启动默认账号见服务端日志；请尽快修改密码。</p>
+        <div className="login-card">
+          <h2>{t("login.welcome")}</h2>
+          <p className="sub">{t("login.subtitle")}</p>
+          <div className="field">
+            <label>{t("login.username")}</label>
+            <input value={username} autoFocus onChange={(e) => setUsername(e.target.value)} placeholder={t("login.placeholderUsername")} />
+          </div>
+          <div className="field">
+            <label>{t("login.password")}</label>
+            <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder={t("login.placeholderPassword")} onKeyDown={(e) => e.key === "Enter" && submit()} />
+          </div>
+          {err && (
+            <div className="alert err">
+              <Icon name="alert" size={15} />
+              <span>{err}</span>
+            </div>
+          )}
+          <button className="btn primary" onClick={submit} disabled={busy}>
+            {busy ? t("login.submitting") : t("login.submit")}
+          </button>
+          <p className="muted">{t("login.hint")}</p>
+        </div>
       </div>
     </div>
+  );
+}
+
+export function App() {
+  return (
+    <I18nProvider>
+      <Shell />
+    </I18nProvider>
   );
 }

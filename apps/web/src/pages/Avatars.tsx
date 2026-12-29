@@ -1,91 +1,105 @@
 import React, { useEffect, useRef, useState } from "react";
 import { api } from "../api.js";
+import { Icon } from "../components/Icon.js";
+import { FileDrop } from "../components/FileDrop.js";
+import { Modal } from "../components/Modal.js";
+import { useI18n } from "../i18n.js";
 
 export function Avatars() {
+  const { t } = useI18n();
   const [items, setItems] = useState<any[]>([]);
+  const [creating, setCreating] = useState(false);
   const [name, setName] = useState("");
   const [keyColor, setKeyColor] = useState("#00B140");
+  const [msg, setMsg] = useState({ text: "", kind: "ok" as "ok" | "err" });
   const [selected, setSelected] = useState<any>(null);
-  const [msg, setMsg] = useState("");
 
   const load = () => api.get("/api/avatars").then((r) => setItems(r.items));
   useEffect(() => { load(); }, []);
 
   const create = async () => {
     try {
-      if (!name) throw new Error("名称必填");
-      const r = await api.post("/api/avatars", { name, keyColor });
-      setName("");
-      setMsg("已创建，请上传静止段与说话段视频（需同分辨率、绿/蓝背景）");
+      if (!name.trim()) throw new Error("Name is required");
+      const r = await api.post("/api/avatars", { name: name.trim(), keyColor });
+      setCreating(false); setName("");
       const a = await api.get(`/api/avatars/${r.id}`);
       setSelected(a);
+      setMsg({ text: t("avatars.created"), kind: "ok" });
       load();
-    } catch (e) { setMsg((e as Error).message); }
+    } catch (e) { setMsg({ text: (e as Error).message, kind: "err" }); }
   };
 
-  const upload = async (id: string, kind: string, file: File) => {
-    const form = new FormData();
-    form.append("kind", kind);
-    form.append("file", file);
-    try {
-      const r = await api.upload(`/api/avatars/${id}/assets`, form);
-      setMsg(r.errors?.length ? `失败：${r.errors.join("；")}` : `已保存 ${kind}`);
-      const a = await api.get(`/api/avatars/${id}`);
-      setSelected(a);
-      load();
-    } catch (e) { setMsg((e as Error).message); }
+  const refresh = async (id: string) => {
+    const a = await api.get(`/api/avatars/${id}`);
+    setSelected(a);
+    load();
   };
+
+  const dimText = (a: any) => (a ? `${a.width}×${a.height} · ${(a.durationMs / 1000).toFixed(1)}s` : t("avatars.notUploaded"));
 
   return (
     <div>
       <div className="card">
-        <div className="card-head"><h3>新建形象</h3><span className="muted">绿幕或蓝幕 · 两段同分辨率视频</span></div>
-        <div className="grid2">
-          <div className="field"><label>形象名称</label><input value={name} onChange={(e) => setName(e.target.value)} placeholder="例如：客服小美" /></div>
-          <div className="field"><label>背景色（绿/蓝幕）</label><input type="color" value={keyColor} onChange={(e) => setKeyColor(e.target.value)} /></div>
+        <div className="card-head">
+          <div className="card-title">
+            <span className="icon-badge"><Icon name="avatar" size={16} /></span>
+            <div><h3>{t("avatars.title")}</h3><div className="card-sub">{t("avatars.subtitle")}</div></div>
+          </div>
+          <button className="btn primary" onClick={() => { setCreating(true); setMsg({ text: "", kind: "ok" }); }}><Icon name="plus" size={16} /> {t("avatars.new")}</button>
         </div>
-        <button className="btn" onClick={create}>新建形象</button>
-        {msg && <div className="muted" style={{ marginTop: 10 }}>{msg}</div>}
-        <div className="divider" />
-        <p className="muted" style={{ margin: 0 }}>
-          要求：两段视频尺寸完全一致（宽×高）；建议 H.264 MP4；首帧对齐、同机位；静止段循环，说话段在 TTS 播放时循环。
-        </p>
+        {msg.text && <div className={`alert ${msg.kind}`}><Icon name={msg.kind === "ok" ? "info" : "alert"} size={15} /><span>{msg.text}</span></div>}
+        {items.length === 0 ? (
+          <div className="empty"><div className="empty-icon"><Icon name="avatar" size={22} /></div>{t("avatars.empty")}</div>
+        ) : (
+          <div className="avatar-grid">
+            {items.map((a) => (
+              <div key={a.id} className="avatar-card">
+                <div className="ac-cover" style={{ background: a.keyColor ? `${a.keyColor}22` : undefined }}>
+                  {a.coverUrl ? <img src={a.coverUrl} alt="" /> : <Icon name="avatar" size={36} />}
+                </div>
+                <div className="ac-body">
+                  <div className="ac-name">{a.name}</div>
+                  <div className="ac-meta">{t("avatars.idleLabel", { value: dimText(a.idle) })}</div>
+                  <div className="ac-meta">{t("avatars.talkingLabel", { value: dimText(a.talking) })}</div>
+                  <div className="row" style={{ marginTop: 10 }}>
+                    <button className="btn ghost small" onClick={() => setSelected(a)}><Icon name="upload" size={13} /> {t("avatars.uploadPreview")}</button>
+                    <button className="btn danger-ghost small" onClick={async () => { await api.del(`/api/avatars/${a.id}`); load(); if (selected?.id === a.id) setSelected(null); }}><Icon name="trash" size={13} /></button>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
       </div>
-      <div className="card">
-        <div className="card-head"><h3>全部形象</h3><span className="muted">{items.length} 个</span></div>
-        <div className="table-wrap">
-          <table>
-            <thead><tr><th>封面</th><th>名称</th><th>背景色</th><th>静止段</th><th>说话段</th><th>操作</th></tr></thead>
-            <tbody>
-              {items.length === 0 && <tr><td colSpan={6}><div className="empty">还没有形象，先在上面创建一个，再上传两段视频。</div></td></tr>}
-              {items.map((a) => (
-                <tr key={a.id}>
-                  <td>{a.coverUrl ? <img className="cover-thumb" src={a.coverUrl} alt="" /> : <span className="muted">-</span>}</td>
-                  <td><strong>{a.name}</strong></td>
-                  <td><span className="swatch" style={{ background: a.keyColor }} />{a.keyColor}</td>
-                  <td className="muted">{a.idle ? `${a.idle.width}×${a.idle.height} · ${(a.idle.durationMs / 1000).toFixed(1)}s` : "未上传"}</td>
-                  <td className="muted">{a.talking ? `${a.talking.width}×${a.talking.height} · ${(a.talking.durationMs / 1000).toFixed(1)}s` : "未上传"}</td>
-                  <td className="actions">
-                    <button className="btn ghost small" onClick={() => setSelected(a)}>上传/预览</button>
-                    <button className="btn danger small" onClick={async () => { await api.del(`/api/avatars/${a.id}`); load(); if (selected?.id === a.id) setSelected(null); }}>删除</button>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </div>
-      {selected && <AvatarEditor avatar={selected} onUpload={upload} />}
+
+      {selected && <AvatarEditor avatar={selected} onRefresh={() => refresh(selected.id)} />}
+
+      {creating && (
+        <Modal
+          title={t("avatars.create.title")}
+          subtitle={t("avatars.create.subtitle")}
+          onClose={() => setCreating(false)}
+          footer={<><button className="btn ghost" onClick={() => setCreating(false)}>{t("common.cancel")}</button><button className="btn primary" onClick={create}>{t("common.create")}</button></>}
+        >
+          <div className="grid2">
+            <div className="field"><label>{t("avatars.field.name")}</label><input value={name} onChange={(e) => setName(e.target.value)} placeholder={t("avatars.namePlaceholder")} autoFocus /></div>
+            <div className="field"><label>{t("avatars.field.bg")}</label><input type="color" value={keyColor} onChange={(e) => setKeyColor(e.target.value)} /></div>
+          </div>
+          <div className="alert info"><Icon name="info" size={15} /><span>{t("avatars.create.note")}</span></div>
+        </Modal>
+      )}
     </div>
   );
 }
 
-function AvatarEditor({ avatar, onUpload }: { avatar: any; onUpload: (id: string, kind: string, file: File) => void }) {
+function AvatarEditor({ avatar, onRefresh }: { avatar: any; onRefresh: () => void }) {
+  const { t } = useI18n();
   const [speaking, setSpeaking] = useState(false);
+  const [busy, setBusy] = useState<string | null>(null);
+  const [msg, setMsg] = useState({ text: "", kind: "ok" as "ok" | "err" });
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [playing, setPlaying] = useState(false);
 
-  // Preview: draw the chosen video on a canvas (the real chroma key runs in the SDK)
   useEffect(() => {
     if (!avatar.idle && !avatar.talking) return;
     const v = document.createElement("video");
@@ -107,19 +121,47 @@ function AvatarEditor({ avatar, onUpload }: { avatar: any; onUpload: (id: string
     return () => { cancelAnimationFrame(raf); v.pause(); };
   }, [avatar.idle?.url, avatar.talking?.url, speaking]);
 
-  const dims = (a: any) => (a ? `${a.width}×${a.height} · ${(a.durationMs / 1000).toFixed(1)}s · ${Math.round(a.fps)}fps` : "未上传");
+  const upload = async (kind: string, file: File) => {
+    setBusy(kind);
+    const fd = new FormData();
+    fd.append("kind", kind);
+    fd.append("file", file);
+    try {
+      const r = await api.upload(`/api/avatars/${avatar.id}/assets`, fd);
+      setMsg(r.errors?.length ? { text: r.errors.join("; "), kind: "err" } : { text: t("avatars.saved", { kind }), kind: "ok" });
+      onRefresh();
+    } catch (e) { setMsg({ text: (e as Error).message, kind: "err" }); }
+    setBusy(null);
+  };
+
+  const dims = (a: any) => (a ? `${a.width}×${a.height} · ${(a.durationMs / 1000).toFixed(1)}s · ${Math.round(a.fps ?? 0)}fps` : t("avatars.notUploaded"));
 
   return (
     <div className="card">
-      <div className="card-head"><h3>{avatar.name} · 上传与预览</h3><span className="muted">原片预览 · 实时抠像由 SDK 完成</span></div>
+      <div className="card-head">
+        <div className="card-title">
+          <span className="icon-badge"><Icon name="video" size={16} /></span>
+          <div><h3>{t("avatars.editor.title", { name: avatar.name })}</h3><div className="card-sub">{t("avatars.editor.subtitle")}</div></div>
+        </div>
+      </div>
+      {msg.text && <div className={`alert ${msg.kind}`}><Icon name={msg.kind === "ok" ? "checkCircle" : "alert"} size={15} /><span>{msg.text}</span></div>}
       <div className="preview-box">
-        <div style={{ flex: 1, minWidth: 260 }}>
-          <div className="field"><label>静止段视频（idle，循环）</label><input type="file" accept="video/mp4,video/*" onChange={(e) => e.target.files?.[0] && onUpload(avatar.id, "idle", e.target.files[0])} /><span className="hint">{dims(avatar.idle)}</span></div>
-          <div className="field"><label>说话段视频（talking）</label><input type="file" accept="video/mp4,video/*" onChange={(e) => e.target.files?.[0] && onUpload(avatar.id, "talking", e.target.files[0])} /><span className="hint">{dims(avatar.talking)}</span></div>
-          <div className="field"><label>封面图</label><input type="file" accept="image/*" onChange={(e) => e.target.files?.[0] && onUpload(avatar.id, "cover", e.target.files[0])} /></div>
-          <div className="row">
-            <button className="btn ghost" disabled={!playing} onClick={() => setSpeaking(!speaking)}>{speaking ? "切换到静止段" : "切换到说话段"}</button>
-            <span className="muted">两段尺寸不一致的上传会被拒绝</span>
+        <div style={{ flex: 1, minWidth: 300 }}>
+          <div className="field"><label>{t("avatars.field.idle")}</label>
+            <FileDrop accept="video/mp4,video/*" icon="video" title={t("avatars.drop.idleTitle")} hint={t("avatars.drop.idleHint", { value: dims(avatar.idle) })} busy={busy === "idle"} onFile={(f) => upload("idle", f)} />
+          </div>
+          <div className="field"><label>{t("avatars.field.talking")}</label>
+            <FileDrop accept="video/mp4,video/*" icon="video" title={t("avatars.drop.talkingTitle")} hint={t("avatars.drop.talkingHint", { value: dims(avatar.talking) })} busy={busy === "talking"} onFile={(f) => upload("talking", f)} />
+          </div>
+          <div className="field"><label>{t("avatars.field.cover")}</label>
+            <FileDrop accept="image/*" icon="image" title={t("avatars.drop.coverTitle")} hint={t("avatars.drop.coverHint")} busy={busy === "cover"} onFile={(f) => upload("cover", f)} />
+          </div>
+          <div className="row" style={{ marginTop: 4 }}>
+            <button className="btn ghost" disabled={!playing} onClick={() => setSpeaking(!speaking)}>
+              <Icon name={speaking ? "play" : "speaker"} size={14} />
+              {speaking ? t("avatars.switchToIdle") : t("avatars.switchToTalking")}
+            </button>
+            <span className="muted">{t("avatars.mismatchNote")}</span>
           </div>
         </div>
         <canvas ref={canvasRef} className="preview-canvas" />

@@ -71,7 +71,7 @@ async function main(): Promise<void> {
     const body = z.object({ username: z.string(), password: z.string() }).safeParse(req.body);
     if (!body.success) throw new HttpError(400, "bad_request", "username and password are required");
     const user = row<any>("SELECT * FROM users WHERE username=?", [body.data.username]);
-    if (!user || !verifyPassword(body.data.password, user.password_hash)) throw new HttpError(401, "invalid_credentials", "用户名或密码错误");
+    if (!user || !verifyPassword(body.data.password, user.password_hash)) throw new HttpError(401, "invalid_credentials", "Invalid username or password");
     const token = createSession(user.id);
     reply.setCookie(SESSION_COOKIE, token, { httpOnly: true, sameSite: "lax", secure: config.isProd, path: "/", maxAge: 7 * 24 * 3600 });
     return { ok: true, user: { id: user.id, username: user.username, role: user.role } };
@@ -94,8 +94,8 @@ async function main(): Promise<void> {
     const body = req.body as any;
     if (!s) throw new HttpError(401, "unauthorized", "Login required");
     const user = row<any>("SELECT * FROM users WHERE id=?", [s.userId]);
-    if (!user || !verifyPassword(body.oldPassword ?? "", user.password_hash)) throw new HttpError(400, "bad_old_password", "旧密码不正确");
-    if (!body.newPassword || String(body.newPassword).length < 8) throw new HttpError(400, "weak_password", "新密码至少 8 位");
+    if (!user || !verifyPassword(body.oldPassword ?? "", user.password_hash)) throw new HttpError(400, "bad_old_password", "Current password is incorrect");
+    if (!body.newPassword || String(body.newPassword).length < 8) throw new HttpError(400, "weak_password", "New password must be at least 8 characters");
     const { hashPassword } = await import("./password.js");
     getCtx().db.prepare("UPDATE users SET password_hash=? WHERE id=?").run(hashPassword(body.newPassword), user.id);
     return { ok: true };
