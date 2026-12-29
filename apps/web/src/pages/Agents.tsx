@@ -26,6 +26,7 @@ export function Agents() {
     const r = await api.post("/api/agents", { name: `新智能体 ${items.length + 1}` });
     await load();
     setSelected({ id: r.id, name: `新智能体 ${items.length + 1}`, kbIds: [], citations: true });
+    setEmbedKey(""); setTestOut("");
   };
 
   const save = async () => {
@@ -37,8 +38,8 @@ export function Agents() {
   };
   const publish = async () => {
     try {
+      await api.put(`/api/agents/${selected.id}`, selected);
       await api.post(`/api/agents/${selected.id}/publish`);
-      await save();
       setMsg("已发布；可生成嵌入代码并在示例页试用");
       load();
     } catch (e) { setMsg((e as Error).message); }
@@ -58,21 +59,37 @@ export function Agents() {
 
   const ttsList = voices.filter((v) => v.kind === "tts");
   const asrList = voices.filter((v) => v.kind === "asr");
+  const statusTag = (s: string) => <span className={`tag ${s === "published" ? "ok" : ""}`}>{s === "published" ? "已发布" : "草稿"}</span>;
 
   return (
     <div>
-      <h2>智能体</h2>
       <div className="card">
-        <div className="row">
+        <div className="row" style={{ justifyContent: "space-between" }}>
+          <div className="chips">
+            {items.map((a) => (
+              <button key={a.id} className={`chip ${selected?.id === a.id ? "active" : ""}`} onClick={() => { setSelected({ ...a, kbIds: a.kbIds ?? [] }); setEmbedKey(""); setTestOut(""); setMsg(""); }}>
+                {a.name}
+              </button>
+            ))}
+            {items.length === 0 && <span className="muted">还没有智能体</span>}
+          </div>
           <button className="btn" onClick={create}>新建智能体</button>
-          {items.map((a) => (
-            <button key={a.id} className={`btn ${selected?.id === a.id ? "" : "ghost"} small`} onClick={() => { setSelected({ ...a, kbIds: a.kbIds ?? [] }); setEmbedKey(""); setTestOut(""); }}>{a.name}</button>
-          ))}
         </div>
       </div>
+
       {selected && (
         <>
           <div className="card">
+            <div className="card-head">
+              <h3>{selected.name} · 配置</h3>
+              <div className="row">
+                {statusTag(selected.status ?? "draft")}
+                <button className="btn ghost small" onClick={makeKey}>生成嵌入 Key</button>
+                <button className="btn ghost small" onClick={publish}>保存并发布</button>
+                <button className="btn small" onClick={save}>保存</button>
+              </div>
+            </div>
+            {msg && <div className="muted" style={{ marginBottom: 10 }}>{msg}</div>}
             <div className="grid2">
               <div className="field"><label>名称</label><input value={selected.name ?? ""} onChange={(e) => setSelected({ ...selected, name: e.target.value })} /></div>
               <div className="field"><label>关联大模型供应商</label>
@@ -81,13 +98,14 @@ export function Agents() {
                   {llms.map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}
                 </select>
               </div>
-              <div className="field"><label>模型（可留空用供应商默认）</label><input value={selected.model ?? ""} onChange={(e) => setSelected({ ...selected, model: e.target.value })} placeholder="gpt-4o-mini / qwen2.5:7b" /></div>
+              <div className="field"><label>模型</label><input value={selected.model ?? ""} onChange={(e) => setSelected({ ...selected, model: e.target.value })} placeholder="gpt-4o-mini / qwen2.5:7b（留空用供应商默认）" /></div>
               <div className="field"><label>Temperature</label><input type="number" step="0.1" value={selected.temperature ?? 0.3} onChange={(e) => setSelected({ ...selected, temperature: Number(e.target.value) })} /></div>
               <div className="field" style={{ gridColumn: "1 / -1" }}><label>System Prompt（提示词）</label><textarea value={selected.systemPrompt ?? ""} onChange={(e) => setSelected({ ...selected, systemPrompt: e.target.value })} placeholder="你是一名专业的客服，用简洁友好的中文回答…" /></div>
-              <div className="field"><label>关联知识库（多选，Ctrl/⌘ 点击）</label>
-                <select multiple value={selected.kbIds ?? []} onChange={(e) => setSelected({ ...selected, kbIds: Array.from(e.target.selectedOptions).map((o) => o.value) })} style={{ minHeight: 80 }}>
+              <div className="field"><label>关联知识库</label>
+                <select multiple value={selected.kbIds ?? []} onChange={(e) => setSelected({ ...selected, kbIds: Array.from(e.target.selectedOptions).map((o) => o.value) })}>
                   {kbs.map((kb) => <option key={kb.id} value={kb.id}>{kb.name}（{kb.chunks} 段）</option>)}
                 </select>
+                <span className="hint">按住 Ctrl / ⌘ 可多选</span>
               </div>
               <div className="field"><label>形象</label>
                 <select value={selected.avatarId ?? ""} onChange={(e) => setSelected({ ...selected, avatarId: e.target.value || null })}>
@@ -101,7 +119,7 @@ export function Agents() {
                   {ttsList.map((v) => <option key={v.id} value={v.id}>{v.name}</option>)}
                 </select>
               </div>
-              <div className="field"><label>TTS 音色 ID（可留空用默认）</label><input value={selected.ttsVoice ?? ""} onChange={(e) => setSelected({ ...selected, ttsVoice: e.target.value })} placeholder="alloy / zh-CN-XiaoxiaoNeural" /></div>
+              <div className="field"><label>TTS 音色 ID</label><input value={selected.ttsVoice ?? ""} onChange={(e) => setSelected({ ...selected, ttsVoice: e.target.value })} placeholder="alloy / zh-CN-XiaoxiaoNeural" /></div>
               <div className="field"><label>ASR 供应商</label>
                 <select value={selected.asrProviderId ?? ""} onChange={(e) => setSelected({ ...selected, asrProviderId: e.target.value || null })}>
                   <option value="">无</option>
@@ -116,28 +134,22 @@ export function Agents() {
               <div className="field"><label>最大上下文轮数</label><input type="number" value={selected.maxTurns ?? 8} onChange={(e) => setSelected({ ...selected, maxTurns: Number(e.target.value) })} /></div>
               <div className="field"><label>最大输出 token</label><input type="number" value={selected.maxTokens ?? 800} onChange={(e) => setSelected({ ...selected, maxTokens: Number(e.target.value) })} /></div>
             </div>
-            <div className="row">
-              <button className="btn" onClick={save}>保存</button>
-              <button className="btn ghost" onClick={publish}>保存并发布</button>
-              <button className="btn ghost small" onClick={makeKey}>生成嵌入 Key</button>
-              <span className="muted">{msg}</span>
-            </div>
           </div>
 
           {embedKey && (
             <div className="card">
-              <h3>嵌入代码</h3>
-              <pre>{`<!-- 1) 引入 SDK（由服务端托管） -->\n<script src="${location.origin}/sdk/dhs.iife.js"></script>\n<!-- 2) 初始化 -->\n<script>\n  const dh = new DigitalHuman({ agentKey: "${embedKey}", baseUrl: "${location.origin}" });\n  dh.start();\n</script>\n<!-- 或独立页面：${location.origin}/embed/${embedKey} -->`}</pre>
+              <div className="card-head"><h3>嵌入代码</h3><span className="muted">Key 仅显示一次，请妥善保存</span></div>
+              <pre>{`<!-- 1) 引入 SDK（由服务端托管） -->\n<script src="${location.origin}/sdk/dhs.iife.js"></script>\n<!-- 2) 初始化 -->\n<script>\n  const dh = new DigitalHuman.DigitalHuman({ agentKey: "${embedKey}", baseUrl: "${location.origin}" });\n  dh.start();\n</script>\n<!-- 或独立页面：${location.origin}/embed/${embedKey} -->`}</pre>
             </div>
           )}
 
           <div className="card">
-            <h3>对话测试（文本 → LLM → 知识库）</h3>
-            <div className="row">
-              <input value={testText} onChange={(e) => setTestText(e.target.value)} style={{ flex: 1, padding: "8px 10px", border: "1px solid var(--line)", borderRadius: 8 }} />
+            <div className="card-head"><h3>对话测试</h3><span className="muted">文本 → LLM → 知识库</span></div>
+            <div className="row" style={{ marginBottom: 12 }}>
+              <input className="input" style={{ flex: 1, minWidth: 220 }} value={testText} onChange={(e) => setTestText(e.target.value)} onKeyDown={(e) => e.key === "Enter" && testChat()} />
               <button className="btn" onClick={testChat}>发送测试</button>
             </div>
-            <pre>{testOut}</pre>
+            <pre>{testOut || "// 输入问题后点击发送测试\n// 这里会显示模型回答、耗时与引用的文档"}</pre>
           </div>
         </>
       )}

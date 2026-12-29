@@ -50,18 +50,21 @@ export class DigitalHuman {
     this.root.dataset.position = opts.position ?? "bottom-right";
     this.root.innerHTML = `
       <style>
-        .dhs-root{position:fixed;right:20px;bottom:20px;width:360px;max-width:calc(100vw - 24px);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;z-index:2147483000}
+        .dhs-root{position:fixed;right:20px;bottom:20px;width:360px;max-width:calc(100vw - 24px);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Segoe UI",Helvetica,Arial,sans-serif;z-index:2147483000}
         .dhs-root[data-position="bottom-left"]{left:20px;right:auto}
         .dhs-root[data-position="inline"]{position:relative;right:auto;bottom:auto;left:auto;z-index:auto;width:100%}
-        .dhs-card{background:var(--dhs-surface,#101418);color:var(--dhs-text,#f4f6f8);border-radius:18px;overflow:hidden;box-shadow:0 12px 40px rgba(0,0,0,.35)}
-        .dhs-stage{position:relative;width:100%;aspect-ratio:9/16;max-height:70vh;background:radial-gradient(circle at 50% 30%,rgba(255,255,255,.06),transparent 70%)}
+        .dhs-card{background:var(--dhs-surface,#1a1a1a);color:var(--dhs-text,#f4f6f8);border-radius:12px;overflow:hidden;box-shadow:0 8px 28px rgba(0,0,0,.28)}
+        .dhs-stage{position:relative;width:100%;aspect-ratio:9/16;max-height:70vh;background:radial-gradient(circle at 50% 30%,rgba(255,255,255,.07),transparent 70%)}
         .dhs-stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
-        .dhs-caption{position:absolute;left:12px;right:12px;bottom:12px;padding:8px 12px;border-radius:12px;background:rgba(0,0,0,.55);font-size:14px;line-height:1.45;max-height:42%;overflow:auto;white-space:pre-wrap}
+        .dhs-caption{position:absolute;left:12px;right:12px;bottom:12px;padding:8px 12px;border-radius:8px;background:rgba(0,0,0,.58);font-size:14px;line-height:1.5;max-height:42%;overflow:auto;white-space:pre-wrap}
         .dhs-caption:empty{display:none}
-        .dhs-status{position:absolute;left:12px;top:12px;padding:4px 10px;border-radius:999px;background:rgba(0,0,0,.5);font-size:12px}
-        .dhs-bar{display:flex;gap:8px;padding:10px;align-items:center}
-        .dhs-bar input{flex:1;min-width:0;padding:10px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.06);color:inherit;font-size:14px}
-        .dhs-bar button{padding:10px 12px;border-radius:10px;border:0;cursor:pointer;font-size:14px;background:var(--dhs-primary,#3b82f6);color:#fff}
+        .dhs-status{position:absolute;left:12px;top:12px;padding:3px 10px;border-radius:999px;background:rgba(0,0,0,.55);font-size:12px}
+        .dhs-status:empty{display:none}
+        .dhs-bar{display:flex;gap:8px;padding:10px;align-items:center;background:var(--dhs-surface,#1a1a1a)}
+        .dhs-bar input{flex:1;min-width:0;padding:9px 11px;border-radius:8px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06);color:inherit;font-size:14px;outline:none}
+        .dhs-bar input:focus{border-color:var(--dhs-primary,#00c29a);box-shadow:0 0 0 2px rgba(0,194,154,.18)}
+        .dhs-bar button{padding:9px 12px;border-radius:8px;border:0;cursor:pointer;font-size:14px;background:var(--dhs-primary,#00c29a);color:#fff}
+        .dhs-bar button:hover{filter:brightness(1.06)}
         .dhs-bar button.dhs-secondary{background:rgba(255,255,255,.14)}
         .dhs-bar button:disabled{opacity:.45;cursor:not-allowed}
       </style>
@@ -86,8 +89,8 @@ export class DigitalHuman {
     this.micBtn = this.root.querySelector(".dhs-mic") as HTMLButtonElement;
     this.interruptBtn = this.root.querySelector(".dhs-interrupt") as HTMLButtonElement;
     if (opts.theme) {
-      this.root.style.setProperty("--dhs-primary", opts.theme.primary ?? "#3b82f6");
-      this.root.style.setProperty("--dhs-surface", opts.theme.surface ?? "#101418");
+      this.root.style.setProperty("--dhs-primary", opts.theme.primary ?? "#00c29a");
+      this.root.style.setProperty("--dhs-surface", opts.theme.surface ?? "#1a1a1a");
       this.root.style.setProperty("--dhs-text", opts.theme.text ?? "#f4f6f8");
     }
     if (opts.textInput === false) this.input.style.display = "none";

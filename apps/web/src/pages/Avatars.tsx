@@ -38,51 +38,54 @@ export function Avatars() {
 
   return (
     <div>
-      <h2>形象管理</h2>
       <div className="card">
-        <div className="row">
-          <div className="field" style={{ flex: 1 }}><label>形象名称</label><input value={name} onChange={(e) => setName(e.target.value)} placeholder="例如：客服小美" /></div>
-          <div className="field" style={{ width: 160 }}><label>背景色（绿/蓝幕）</label><input type="color" value={keyColor} onChange={(e) => setKeyColor(e.target.value)} style={{ height: 38 }} /></div>
-          <button className="btn" onClick={create}>新建形象</button>
+        <div className="card-head"><h3>新建形象</h3><span className="muted">绿幕或蓝幕 · 两段同分辨率视频</span></div>
+        <div className="grid2">
+          <div className="field"><label>形象名称</label><input value={name} onChange={(e) => setName(e.target.value)} placeholder="例如：客服小美" /></div>
+          <div className="field"><label>背景色（绿/蓝幕）</label><input type="color" value={keyColor} onChange={(e) => setKeyColor(e.target.value)} /></div>
         </div>
-        {msg && <div className="muted">{msg}</div>}
-        <p className="muted">要求：两段视频尺寸完全一致（宽×高）；建议 H.264 MP4；首帧对齐、同机位；静止段循环，说话段在 TTS 播放时循环。</p>
+        <button className="btn" onClick={create}>新建形象</button>
+        {msg && <div className="muted" style={{ marginTop: 10 }}>{msg}</div>}
+        <div className="divider" />
+        <p className="muted" style={{ margin: 0 }}>
+          要求：两段视频尺寸完全一致（宽×高）；建议 H.264 MP4；首帧对齐、同机位；静止段循环，说话段在 TTS 播放时循环。
+        </p>
       </div>
       <div className="card">
-        <table>
-          <thead><tr><th>封面</th><th>名称</th><th>背景色</th><th>静止段</th><th>说话段</th><th></th></tr></thead>
-          <tbody>
-            {items.map((a) => (
-              <tr key={a.id}>
-                <td>{a.coverUrl ? <img src={a.coverUrl} alt="" style={{ width: 48, height: 64, objectFit: "cover", borderRadius: 6 }} /> : <span className="muted">-</span>}</td>
-                <td>{a.name}</td>
-                <td><span style={{ display: "inline-block", width: 16, height: 16, background: a.keyColor, borderRadius: 4 }} /> {a.keyColor}</td>
-                <td className="muted">{a.idle ? `${a.idle.width}×${a.idle.height} · ${(a.idle.durationMs / 1000).toFixed(1)}s` : "未上传"}</td>
-                <td className="muted">{a.talking ? `${a.talking.width}×${a.talking.height} · ${(a.talking.durationMs / 1000).toFixed(1)}s` : "未上传"}</td>
-                <td>
-                  <button className="btn ghost small" onClick={() => setSelected(a)}>上传/预览</button>{" "}
-                  <button className="btn danger small" onClick={async () => { await api.del(`/api/avatars/${a.id}`); load(); if (selected?.id === a.id) setSelected(null); }}>删除</button>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+        <div className="card-head"><h3>全部形象</h3><span className="muted">{items.length} 个</span></div>
+        <div className="table-wrap">
+          <table>
+            <thead><tr><th>封面</th><th>名称</th><th>背景色</th><th>静止段</th><th>说话段</th><th>操作</th></tr></thead>
+            <tbody>
+              {items.length === 0 && <tr><td colSpan={6}><div className="empty">还没有形象，先在上面创建一个，再上传两段视频。</div></td></tr>}
+              {items.map((a) => (
+                <tr key={a.id}>
+                  <td>{a.coverUrl ? <img className="cover-thumb" src={a.coverUrl} alt="" /> : <span className="muted">-</span>}</td>
+                  <td><strong>{a.name}</strong></td>
+                  <td><span className="swatch" style={{ background: a.keyColor }} />{a.keyColor}</td>
+                  <td className="muted">{a.idle ? `${a.idle.width}×${a.idle.height} · ${(a.idle.durationMs / 1000).toFixed(1)}s` : "未上传"}</td>
+                  <td className="muted">{a.talking ? `${a.talking.width}×${a.talking.height} · ${(a.talking.durationMs / 1000).toFixed(1)}s` : "未上传"}</td>
+                  <td className="actions">
+                    <button className="btn ghost small" onClick={() => setSelected(a)}>上传/预览</button>
+                    <button className="btn danger small" onClick={async () => { await api.del(`/api/avatars/${a.id}`); load(); if (selected?.id === a.id) setSelected(null); }}>删除</button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       </div>
-      {selected && <AvatarEditor avatar={selected} onUpload={upload} onRefresh={async () => setSelected(await api.get(`/api/avatars/${selected.id}`))} />}
+      {selected && <AvatarEditor avatar={selected} onUpload={upload} />}
     </div>
   );
 }
 
-function AvatarEditor({ avatar, onUpload, onRefresh }: { avatar: any; onUpload: (id: string, kind: string, file: File) => void; onRefresh: () => void }) {
-  const [threshold, setThreshold] = useState(0.16);
-  const [feather, setFeather] = useState(0.06);
-  const [despill, setDespill] = useState(0.35);
+function AvatarEditor({ avatar, onUpload }: { avatar: any; onUpload: (id: string, kind: string, file: File) => void }) {
   const [speaking, setSpeaking] = useState(false);
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const videoRef = useRef<HTMLVideoElement>(null);
   const [playing, setPlaying] = useState(false);
 
-  // Preview: draw the chosen video on a canvas with a simple chroma key via 2D fallback
+  // Preview: draw the chosen video on a canvas (the real chroma key runs in the SDK)
   useEffect(() => {
     if (!avatar.idle && !avatar.talking) return;
     const v = document.createElement("video");
@@ -104,19 +107,23 @@ function AvatarEditor({ avatar, onUpload, onRefresh }: { avatar: any; onUpload: 
     return () => { cancelAnimationFrame(raf); v.pause(); };
   }, [avatar.idle?.url, avatar.talking?.url, speaking]);
 
+  const dims = (a: any) => (a ? `${a.width}×${a.height} · ${(a.durationMs / 1000).toFixed(1)}s · ${Math.round(a.fps)}fps` : "未上传");
+
   return (
     <div className="card">
-      <h3>{avatar.name} · 上传与预览</h3>
-      <div className="grid2">
-        <div className="field"><label>静止段视频（idle，循环）</label><input type="file" accept="video/mp4,video/*" onChange={(e) => e.target.files?.[0] && onUpload(avatar.id, "idle", e.target.files[0])} /></div>
-        <div className="field"><label>说话段视频（talking）</label><input type="file" accept="video/mp4,video/*" onChange={(e) => e.target.files?.[0] && onUpload(avatar.id, "talking", e.target.files[0])} /></div>
-        <div className="field"><label>封面图</label><input type="file" accept="image/*" onChange={(e) => e.target.files?.[0] && onUpload(avatar.id, "cover", e.target.files[0])} /></div>
+      <div className="card-head"><h3>{avatar.name} · 上传与预览</h3><span className="muted">原片预览 · 实时抠像由 SDK 完成</span></div>
+      <div className="preview-box">
+        <div style={{ flex: 1, minWidth: 260 }}>
+          <div className="field"><label>静止段视频（idle，循环）</label><input type="file" accept="video/mp4,video/*" onChange={(e) => e.target.files?.[0] && onUpload(avatar.id, "idle", e.target.files[0])} /><span className="hint">{dims(avatar.idle)}</span></div>
+          <div className="field"><label>说话段视频（talking）</label><input type="file" accept="video/mp4,video/*" onChange={(e) => e.target.files?.[0] && onUpload(avatar.id, "talking", e.target.files[0])} /><span className="hint">{dims(avatar.talking)}</span></div>
+          <div className="field"><label>封面图</label><input type="file" accept="image/*" onChange={(e) => e.target.files?.[0] && onUpload(avatar.id, "cover", e.target.files[0])} /></div>
+          <div className="row">
+            <button className="btn ghost" disabled={!playing} onClick={() => setSpeaking(!speaking)}>{speaking ? "切换到静止段" : "切换到说话段"}</button>
+            <span className="muted">两段尺寸不一致的上传会被拒绝</span>
+          </div>
+        </div>
+        <canvas ref={canvasRef} className="preview-canvas" />
       </div>
-      <div className="row" style={{ marginBottom: 8 }}>
-        <button className="btn" disabled={!playing} onClick={() => setSpeaking(!speaking)}>{speaking ? "切换到静止段" : "切换到说话段"}</button>
-        <span className="muted">下方为原片预览（实时抠像由 SDK 完成）</span>
-      </div>
-      <canvas ref={canvasRef} style={{ width: 220, height: 390, background: "#e2e8f0", borderRadius: 10 }} />
     </div>
   );
 }
