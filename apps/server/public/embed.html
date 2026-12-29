@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Digital Human</title>
+  <style>
+    html, body { margin: 0; height: 100%; background: transparent; }
+    #stage { width: 100vw; height: 100vh; display: flex; align-items: center; justify-content: center; }
+    #stage .dhs-root { position: relative !important; inset: auto !important; width: min(420px, 100vw) !important; }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <script src="/sdk/dhs.iife.js"></script>
+  <script>
+    (function () {
+      var path = location.pathname.split("/").filter(Boolean);
+      var key = path[1] || new URLSearchParams(location.search).get("key");
+      var api = window.DigitalHuman;
+      var Ctor = api && (api.DigitalHuman || api);
+      if (!key || !Ctor) {
+        document.getElementById("stage").textContent = "Missing agent key or SDK failed to load.";
+        return;
+      }
+      var dh = new Ctor({ agentKey: key, baseUrl: location.origin, mount: "#stage", position: "inline" });
+      dh.start().catch(function (e) { document.getElementById("stage").textContent = "Failed to start: " + e.message; });
+    })();
+  </script>
+</body>
+</html>

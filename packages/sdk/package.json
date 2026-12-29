@@ -1,0 +1,20 @@
+{
+  "name": "@dhs/sdk",
+  "version": "0.1.0",
+  "description": "Browser SDK for Digital Human Studio: realtime chroma key, idle/talking video state machine, TTS playback and a WebSocket session client",
+  "license": "Apache-2.0",
+  "type": "module",
+  "main": "./dist/dhs.js",
+  "module": "./dist/dhs.js",
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json && vite build && node scripts/copy-to-server.mjs",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "devDependencies": {
+    "vite": "^6.4.6"
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "name": "@dhs/shared",
+  "version": "0.1.0",
+  "description": "Shared constants, types and i18n strings for Digital Human Studio",
+  "license": "Apache-2.0",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": { "types": "./dist/index.d.ts", "default": "./dist/index.js" }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  }
+}

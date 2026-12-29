@@ -1,0 +1,26 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - name: Install ffmpeg and poppler
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg poppler-utils unzip
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @dhs/shared build
+      - run: pnpm --filter @dhs/core build
+      - run: pnpm --filter @dhs/sdk build
+      - run: pnpm --filter @dhs/web build
+      - run: pnpm --filter @dhs/server build
+      - run: pnpm test
