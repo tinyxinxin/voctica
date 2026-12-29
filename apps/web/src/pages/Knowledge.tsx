@@ -4,6 +4,7 @@ import { Icon } from "../components/Icon.js";
 import { FileDrop } from "../components/FileDrop.js";
 import { Modal } from "../components/Modal.js";
 import { useI18n } from "../i18n.js";
+import { Select } from "../components/Select.js";
 
 export function Knowledge() {
   const { t, locale } = useI18n();
@@ -206,10 +207,14 @@ export function Knowledge() {
           <div className="field"><label>{t("kb.field.name")}</label><input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder={t("kb.field.namePlaceholder")} autoFocus /></div>
           <div className="grid2">
             <div className="field"><label>{t("kb.field.embedProvider")}</label>
-              <select value={form.embeddingProviderId} onChange={(e) => setForm({ ...form, embeddingProviderId: e.target.value })}>
-                <option value="">{t("kb.field.embedNone")}</option>
-                {llms.map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}
-              </select>
+              <Select
+                value={form.embeddingProviderId || null}
+                onChange={(v) => setForm({ ...form, embeddingProviderId: v ?? "" })}
+                placeholder={t("kb.field.embedNone")}
+                nullable
+                emptyOptionLabel={t("kb.field.embedNone")}
+                options={llms.map((l) => ({ value: l.id, label: l.name }))}
+              />
             </div>
             <div className="field"><label>{t("kb.field.embedModel")}</label><input value={form.embeddingModel} onChange={(e) => setForm({ ...form, embeddingModel: e.target.value })} /></div>
           </div>

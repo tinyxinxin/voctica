@@ -1,16 +1,11 @@
 import React from "react";
 
 /**
- * Voctica logo mark.
+ * Voctica logo mark — a voice made visible.
  *
- * Concept: a "voice" made visible.
- *  - The round badge is the face / presence of the digital human.
- *  - The left stroke forms a "V" (Voctica), drawn as a smooth curve from the top-left
- *    down to the chin — the jaw line of a talking avatar.
- *  - The three vertical bars on the right are a sound waveform (vox = voice),
- *    and together with the V they read as a stylized speech spectrum.
- *
- * Uses currentColor for the strokes so it adapts to light/dark themes.
+ * A solid deep-teal rounded tile holds a white "V" that doubles as the jaw line
+ * of a talking avatar, with three short waveform bars beneath it (vox = voice).
+ * Flat, single-colour tile — no gradients, no glow.
  */
 export function LogoMark({ size = 32, className }: { size?: number; className?: string }) {
   return (
@@ -23,25 +18,16 @@ export function LogoMark({ size = 32, className }: { size?: number; className?: 
       role="img"
       aria-label="Voctica"
     >
-      <defs>
-        <linearGradient id="voc-grad" x1="4" y1="4" x2="44" y2="44" gradientUnits="userSpaceOnUse">
-          <stop offset="0" stopColor="#00c29a" />
-          <stop offset="1" stopColor="#2563eb" />
-        </linearGradient>
-      </defs>
-      {/* rounded badge */}
-      <rect x="2" y="2" width="44" height="44" rx="13" fill="url(#voc-grad)" />
-      {/* subtle inner highlight */}
-      <rect x="2" y="2" width="44" height="44" rx="13" fill="none" stroke="rgba(255,255,255,0.25)" strokeWidth="1" />
-      {/* V = jaw line of the avatar */}
+      <rect x="2" y="2" width="44" height="44" rx="12" fill="#0a8f78" />
+      {/* V — jaw line of the talking avatar */}
       <path
-        d="M13 15.5c0-1.4 1.2-2.5 2.6-2.5 1 0 1.9.6 2.3 1.5L24 27.4l6.1-12.9c.4-.9 1.3-1.5 2.3-1.5 1.4 0 2.6 1.1 2.6 2.5 0 .4-.1.8-.3 1.2L25.9 33.5c-.4.8-1.1 1.3-1.9 1.3s-1.5-.5-1.9-1.3L13.3 16.7c-.2-.4-.3-.8-.3-1.2Z"
+        d="M13.2 15.4c-.3-1.1.3-2.2 1.4-2.5 1-.3 2.1.1 2.6 1.1L24 27.6l6.8-13.6c.5-1 1.6-1.4 2.6-1.1 1.1.3 1.7 1.4 1.4 2.5l-.2.6-9.5 17.2c-.5.9-1.3 1.4-2.3 1.4s-1.8-.5-2.3-1.4l-9.5-17.2-.1-.6Z"
         fill="#ffffff"
       />
-      {/* waveform bars (voice) */}
-      <rect x="17.5" y="36.2" width="2.6" height="3.2" rx="1.3" fill="#ffffff" opacity="0.9" />
-      <rect x="22.7" y="35.2" width="2.6" height="4.2" rx="1.3" fill="#ffffff" opacity="0.9" />
-      <rect x="27.9" y="36.2" width="2.6" height="3.2" rx="1.3" fill="#ffffff" opacity="0.9" />
+      {/* waveform bars — the voice */}
+      <rect x="17.6" y="37.4" width="2.8" height="3.4" rx="1.4" fill="#8fe8d6" />
+      <rect x="22.6" y="36.4" width="2.8" height="4.4" rx="1.4" fill="#8fe8d6" />
+      <rect x="27.6" y="37.4" width="2.8" height="3.4" rx="1.4" fill="#8fe8d6" />
     </svg>
   );
 }

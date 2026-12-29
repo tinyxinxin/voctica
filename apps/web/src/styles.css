@@ -2,7 +2,7 @@
  * Voctica — admin console theme
  * -----------------------------------------------------------------------------
  * Modern light-first design system:
- *   - deep slate sidebar, soft white cards, teal→blue brand gradient
+ *   - deep slate sidebar, soft white cards, solid teal brand colour
  *   - 12px radii, airy spacing, subtle borders and soft shadows
  *   - light theme by default; dark theme via html[data-theme="dark"]
  * ============================================================================= */
@@ -63,7 +63,10 @@
   --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
   --shadow-md: 0 6px 24px -8px rgba(15, 23, 42, 0.14), 0 2px 6px -2px rgba(15, 23, 42, 0.05);
   --shadow-pop: 0 18px 48px -12px rgba(15, 23, 42, 0.28);
-  --grad: linear-gradient(135deg, #00c29a 0%, #2563eb 100%);
+
+  /* solid brand colours — no gradients */
+  --primary: #0a8f78;
+  --primary-hover: #077a66;
 }
 
 html[data-theme="dark"] {
@@ -171,9 +174,6 @@ a:hover {
   top: 0;
   height: 100vh;
   padding: 18px 12px 12px;
-  background-image:
-    radial-gradient(600px 260px at -10% 0%, rgba(0, 194, 154, 0.16), transparent 60%),
-    radial-gradient(420px 240px at 110% 100%, rgba(37, 99, 235, 0.14), transparent 60%);
 }
 
 .side-brand {
@@ -306,22 +306,59 @@ a:hover {
   padding: 2px 8px 10px;
 }
 
-.lang-select {
+/* language picker sits on the dark sidebar */
+.side-tools .lang-select {
   flex: 1;
   min-width: 0;
+}
+
+.side-tools .lang-select .sel-trigger {
+  min-height: 30px;
   height: 30px;
-  padding: 0 8px;
+  padding: 0 28px 0 9px;
   border-radius: var(--radius-md);
   border: 1px solid rgba(255, 255, 255, 0.12);
   background: rgba(255, 255, 255, 0.06);
   color: var(--side-text);
   font-size: 12px;
-  outline: none;
-  cursor: pointer;
 }
 
-.lang-select:focus {
+.side-tools .lang-select .sel-trigger:hover {
+  border-color: rgba(255, 255, 255, 0.26);
+}
+
+.side-tools .lang-select .sel-trigger.is-open,
+.side-tools .lang-select .sel-trigger:focus-visible {
   border-color: var(--brand-400);
+  box-shadow: none;
+  background: rgba(255, 255, 255, 0.09);
+}
+
+.side-tools .lang-select .sel-caret {
+  right: 8px;
+  color: var(--side-muted);
+}
+
+.side-tools .lang-select .sel-menu {
+  top: auto;
+  bottom: calc(100% + 6px);
+  background: #16243a;
+  border-color: #2a3c56;
+  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.45);
+}
+
+.side-tools .lang-select .sel-option {
+  color: #d5dfec;
+}
+
+.side-tools .lang-select .sel-option:hover,
+.side-tools .lang-select .sel-option.is-active {
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff;
+}
+
+.side-tools .lang-select .sel-option.is-selected {
+  color: #7cf0d8;
 }
 
 .side-theme {
@@ -352,11 +389,11 @@ a:hover {
 
 .login-tools .lang-select {
   flex: none;
-  width: auto;
-  min-width: 92px;
-  border-color: var(--line-strong);
-  background: var(--panel);
-  color: var(--text-2);
+  width: 112px;
+}
+
+.login-tools .lang-select .sel-trigger {
+  min-height: 34px;
 }
 
 /* main */
@@ -436,14 +473,19 @@ a:hover {
 }
 
 .btn.primary {
-  background: var(--grad);
+  background: var(--primary);
+  border-color: var(--primary);
   color: #fff;
-  box-shadow: 0 6px 16px -6px rgba(0, 161, 131, 0.5);
 }
 
 .btn.primary:hover {
-  filter: brightness(1.05);
-  background: var(--grad);
+  background: var(--primary-hover);
+  border-color: var(--primary-hover);
+  color: #fff;
+}
+
+.btn.primary:active {
+  background: var(--primary-hover);
 }
 
 .btn.ghost {
@@ -1023,11 +1065,10 @@ td.actions .btn:last-child {
 }
 
 .chip.active {
-  background: var(--brand-500);
+  background: var(--brand-50);
   border-color: var(--brand-500);
-  color: #fff;
+  color: var(--brand-700);
   font-weight: 600;
-  box-shadow: 0 4px 12px -4px rgba(0, 194, 154, 0.55);
 }
 
 .chip .chip-dot {
@@ -1285,24 +1326,16 @@ code {
 .login-hero {
   position: relative;
   overflow: hidden;
-  background: #0b1424;
+  background: #0e1b2c;
   color: #fff;
   padding: 56px 60px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  background-image:
-    radial-gradient(700px 420px at 12% 8%, rgba(0, 194, 154, 0.35), transparent 62%),
-    radial-gradient(640px 420px at 100% 100%, rgba(37, 99, 235, 0.42), transparent 58%);
 }
 
 .login-hero .hero-grid {
-  position: absolute;
-  inset: 0;
-  background-image: linear-gradient(rgba(255, 255, 255, 0.045) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 255, 255, 0.045) 1px, transparent 1px);
-  background-size: 44px 44px;
-  mask-image: radial-gradient(circle at 30% 30%, #000 30%, transparent 78%);
+  display: none;
 }
 
 .login-hero .hero-top {
@@ -1321,10 +1354,7 @@ code {
 
 .login-hero h1 em {
   font-style: normal;
-  background: linear-gradient(90deg, #5ff0d0, #7db4ff);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+  color: #67e8c8;
 }
 
 .login-hero p.lead {
@@ -1482,4 +1512,167 @@ code {
   .grid3 {
     grid-template-columns: 1fr;
   }
+}
+
+/* ---------------------------------------------------------------------------
+ * Custom select (replaces native <select> everywhere)
+ * ------------------------------------------------------------------------- */
+.sel {
+  position: relative;
+  min-width: 0;
+  width: 100%;
+  font-size: 13px;
+}
+
+.sel-trigger {
+  width: 100%;
+  min-height: 36px;
+  padding: 7px 34px 7px 11px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-md);
+  background: var(--panel);
+  color: var(--text);
+  font-size: 13px;
+  line-height: 1.4;
+  text-align: left;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  position: relative;
+  outline: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.sel-trigger:hover {
+  border-color: var(--ink-300);
+}
+
+.sel-trigger:focus-visible,
+.sel-trigger.is-open {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(10, 143, 120, 0.12);
+}
+
+.sel-trigger:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.sel-trigger.is-placeholder .sel-value {
+  color: var(--text-4);
+}
+
+.sel-value {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sel-caret {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--text-3);
+  pointer-events: none;
+  transition: transform 0.15s ease;
+}
+
+.sel-trigger.is-open .sel-caret {
+  transform: translateY(-50%) rotate(180deg);
+}
+
+.sel-clear {
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 4px;
+  color: var(--text-3);
+  flex-shrink: 0;
+}
+
+.sel-clear:hover {
+  background: var(--ink-100);
+  color: var(--text);
+}
+
+.sel-menu {
+  position: absolute;
+  z-index: 1200;
+  left: 0;
+  right: 0;
+  top: calc(100% + 4px);
+  max-height: 260px;
+  overflow-y: auto;
+  background: var(--panel);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-md);
+  padding: 4px;
+}
+
+.sel-option {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 10px;
+  border-radius: var(--radius-sm);
+  color: var(--text);
+  cursor: pointer;
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.sel-option:hover,
+.sel-option.is-active {
+  background: var(--ink-100);
+}
+
+.sel-option.is-selected {
+  color: var(--primary);
+  font-weight: 600;
+}
+
+.sel-option.is-disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.sel-option-label {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sel-tick {
+  flex-shrink: 0;
+  color: var(--primary);
+}
+
+.sel-check {
+  width: 16px;
+  height: 16px;
+  border-radius: 4px;
+  border: 1px solid var(--line-strong);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  color: #fff;
+}
+
+.sel-check.is-on {
+  background: var(--primary);
+  border-color: var(--primary);
+}
+
+.sel-empty {
+  padding: 8px 10px;
+  color: var(--text-3);
+  font-size: 12px;
 }

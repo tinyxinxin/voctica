@@ -3,6 +3,7 @@ import { api } from "../api.js";
 import { Icon } from "../components/Icon.js";
 import { Modal } from "../components/Modal.js";
 import { useI18n } from "../i18n.js";
+import { Select } from "../components/Select.js";
 
 interface LlmItem { id: string; name: string; baseUrl: string; apiKey: string; hasApiKey: boolean; defaultModel?: string }
 interface VoiceItem { id: string; name: string; kind: string; vendor: string; baseUrl?: string; credential?: string; hasCredential?: boolean; defaultVoice?: string; defaultModel?: string }
@@ -285,12 +286,14 @@ function VoicePanel({ kind }: { kind: "tts" | "asr" }) {
             <div className="field"><label>{t("providers.field.name")}</label><input value={editing.name} onChange={(e) => setEditing({ ...editing, name: e.target.value })} /></div>
             <div className="field">
               <label>{t("providers.field.vendor")}</label>
-              <select value={editing.vendor} onChange={(e) => setEditing({ ...editing, vendor: e.target.value })}>
-                <option value="">{t("common.pleaseSelect")}</option>
-                {(kind === "tts" ? ["openai", "edge", "browser", "local-http"] : ["openai", "browser", "local-http"]).map((v) => (
-                  <option key={v} value={v}>{v}</option>
-                ))}
-              </select>
+              <Select
+                value={editing.vendor || null}
+                onChange={(v) => setEditing({ ...editing, vendor: v ?? "" })}
+                placeholder={t("common.pleaseSelect")}
+                nullable
+                emptyOptionLabel={t("common.pleaseSelect")}
+                options={(kind === "tts" ? ["openai", "edge", "browser", "local-http"] : ["openai", "browser", "local-http"]).map((v) => ({ value: v, label: v }))}
+              />
             </div>
             <div className="field"><label>{t("providers.field.baseUrl")}</label><input value={editing.baseUrl} onChange={(e) => setEditing({ ...editing, baseUrl: e.target.value })} /></div>
             <div className="field">

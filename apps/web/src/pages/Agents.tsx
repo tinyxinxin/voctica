@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import { api } from "../api.js";
 import { Icon } from "../components/Icon.js";
 import { useI18n } from "../i18n.js";
+import { Select } from "../components/Select.js";
 
 export function Agents() {
   const { t, locale } = useI18n();
@@ -121,38 +122,58 @@ export function Agents() {
             <div className="grid2">
               <div className="field"><label>{t("agents.field.name")}</label><input value={selected.name ?? ""} onChange={(e) => setSelected({ ...selected, name: e.target.value })} /></div>
               <div className="field"><label>{t("agents.field.llm")}</label>
-                <select value={selected.llmProviderId ?? ""} onChange={(e) => setSelected({ ...selected, llmProviderId: e.target.value || null })}>
-                  <option value="">{t("common.pleaseSelect")}</option>
-                  {llms.map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}
-                </select>
+                <Select
+                  value={selected.llmProviderId ?? null}
+                  onChange={(v) => setSelected({ ...selected, llmProviderId: v || null })}
+                  placeholder={t("common.pleaseSelect")}
+                  nullable
+                  emptyOptionLabel={t("common.pleaseSelect")}
+                  options={llms.map((l) => ({ value: l.id, label: l.name }))}
+                />
               </div>
               <div className="field"><label>{t("agents.field.model")}</label><input value={selected.model ?? ""} onChange={(e) => setSelected({ ...selected, model: e.target.value })} placeholder={t("agents.field.modelPlaceholder")} /></div>
               <div className="field"><label>{t("agents.field.temperature")}</label><input type="number" step="0.1" value={selected.temperature ?? 0.3} onChange={(e) => setSelected({ ...selected, temperature: Number(e.target.value) })} /></div>
               <div className="field" style={{ gridColumn: "1 / -1" }}><label>{t("agents.field.systemPrompt")}</label><textarea value={selected.systemPrompt ?? ""} onChange={(e) => setSelected({ ...selected, systemPrompt: e.target.value })} placeholder={t("agents.field.systemPromptPlaceholder")} /></div>
               <div className="field"><label>{t("agents.field.knowledge")}</label>
-                <select multiple value={selected.kbIds ?? []} onChange={(e) => setSelected({ ...selected, kbIds: Array.from(e.target.selectedOptions).map((o) => o.value) })}>
-                  {kbs.map((kb) => <option key={kb.id} value={kb.id}>{t("agents.field.kbOption", { name: kb.name, chunks: kb.chunks })}</option>)}
-                </select>
+                <Select
+                  multiple
+                  value={selected.kbIds ?? []}
+                  onChange={(v) => setSelected({ ...selected, kbIds: v as string[] })}
+                  placeholder={t("agents.field.kbHint")}
+                  options={kbs.map((kb) => ({ value: kb.id, label: t("agents.field.kbOption", { name: kb.name, chunks: kb.chunks }) }))}
+                />
                 <span className="hint">{t("agents.field.kbHint")}</span>
               </div>
               <div className="field"><label>{t("agents.field.avatar")}</label>
-                <select value={selected.avatarId ?? ""} onChange={(e) => setSelected({ ...selected, avatarId: e.target.value || null })}>
-                  <option value="">{t("common.none")}</option>
-                  {avatars.map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}
-                </select>
+                <Select
+                  value={selected.avatarId ?? null}
+                  onChange={(v) => setSelected({ ...selected, avatarId: v || null })}
+                  placeholder={t("common.none")}
+                  nullable
+                  emptyOptionLabel={t("common.none")}
+                  options={avatars.map((a) => ({ value: a.id, label: a.name }))}
+                />
               </div>
               <div className="field"><label>{t("agents.field.tts")}</label>
-                <select value={selected.ttsProviderId ?? ""} onChange={(e) => setSelected({ ...selected, ttsProviderId: e.target.value || null })}>
-                  <option value="">{t("agents.field.ttsNone")}</option>
-                  {ttsList.map((v) => <option key={v.id} value={v.id}>{v.name}</option>)}
-                </select>
+                <Select
+                  value={selected.ttsProviderId ?? null}
+                  onChange={(v) => setSelected({ ...selected, ttsProviderId: v || null })}
+                  placeholder={t("agents.field.ttsNone")}
+                  nullable
+                  emptyOptionLabel={t("agents.field.ttsNone")}
+                  options={ttsList.map((v) => ({ value: v.id, label: v.name }))}
+                />
               </div>
               <div className="field"><label>{t("agents.field.ttsVoice")}</label><input value={selected.ttsVoice ?? ""} onChange={(e) => setSelected({ ...selected, ttsVoice: e.target.value })} placeholder={t("agents.field.ttsVoicePlaceholder")} /></div>
               <div className="field"><label>{t("agents.field.asr")}</label>
-                <select value={selected.asrProviderId ?? ""} onChange={(e) => setSelected({ ...selected, asrProviderId: e.target.value || null })}>
-                  <option value="">{t("common.none")}</option>
-                  {asrList.map((v) => <option key={v.id} value={v.id}>{v.name}</option>)}
-                </select>
+                <Select
+                  value={selected.asrProviderId ?? null}
+                  onChange={(v) => setSelected({ ...selected, asrProviderId: v || null })}
+                  placeholder={t("common.none")}
+                  nullable
+                  emptyOptionLabel={t("common.none")}
+                  options={asrList.map((v) => ({ value: v.id, label: v.name }))}
+                />
               </div>
               <div className="field"><label>{t("agents.field.asrLang")}</label><input value={selected.asrLanguage ?? "zh"} onChange={(e) => setSelected({ ...selected, asrLanguage: e.target.value })} /></div>
               <div className="field" style={{ gridColumn: "1 / -1" }}><label>{t("agents.field.greeting")}</label><input value={selected.greeting ?? ""} onChange={(e) => setSelected({ ...selected, greeting: e.target.value })} placeholder={t("agents.field.greetingPlaceholder")} /></div>

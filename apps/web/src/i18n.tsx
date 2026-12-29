@@ -1,4 +1,5 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import { Select } from "./components/Select.js";
 
 export type Lang = "zh" | "en";
 
@@ -565,19 +566,16 @@ export function useI18n(): I18nContextValue {
   return ctx;
 }
 
-/** Small select rendered in the sidebar and login pane. */
+/** Language picker rendered in the sidebar and login pane. */
 export function LangSwitch({ className }: { className?: string }) {
   const { lang, setLang } = useI18n();
   return (
-    <select
+    <Select
       className={`lang-select ${className ?? ""}`}
-      aria-label="Language"
+      ariaLabel="Language"
       value={lang}
-      onChange={(e) => setLang(e.target.value as Lang)}
-    >
-      {LANG_OPTIONS.map((o) => (
-        <option key={o.value} value={o.value}>{o.label}</option>
-      ))}
-    </select>
+      onChange={(v) => setLang((v as Lang) ?? "zh")}
+      options={LANG_OPTIONS.map((o) => ({ value: o.value, label: o.label }))}
+    />
   );
 }
