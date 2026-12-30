@@ -20,7 +20,7 @@ import { registerAvatarRoutes } from "./routes/avatar.js";
 import { registerAgentRoutes } from "./routes/agent.js";
 import { registerRuntimeRoutes, registerSessionSocket } from "./routes/runtime.js";
 
-const PUBLIC_PATHS = [/^\/healthz$/, /^\/api\/auth\/login$/, /^\/api\/auth\/logout$/, /^\/api\/v1\//, /^\/media\//, /^\/sdk\//, /^\/embed\//, /^\/assets\//, /^\/embed-static\//];
+const PUBLIC_PATHS = [/^\/healthz$/, /^\/api\/auth\/login$/, /^\/api\/auth\/logout$/, /^\/api\/v1\//, /^\/media\//, /^\/sdk\//, /^\/embed\//, /^\/chat\//, /^\/assets\//, /^\/embed-static\//];
 
 async function main(): Promise<void> {
   const app = Fastify({ logger: { level: process.env.LOG_LEVEL ?? "info", redact: ["req.headers.authorization", "req.headers.cookie"] }, trustProxy: true });
@@ -122,6 +122,12 @@ async function main(): Promise<void> {
     const html = resolve(process.cwd(), "public", "embed.html");
     if (!existsSync(html)) return reply.code(500).send("embed page missing");
     return reply.type("text/html; charset=utf-8").sendFile("embed.html", resolve(process.cwd(), "public"));
+  });
+  // ---- Standalone page (chat) mode: /chat/:agentId ----
+  app.get("/chat/:id", async (_req, reply) => {
+    const html = resolve(process.cwd(), "public", "chat.html");
+    if (!existsSync(html)) return reply.code(500).send("chat page missing");
+    return reply.type("text/html; charset=utf-8").sendFile("chat.html", resolve(process.cwd(), "public"));
   });
 
   // ---- Static: media uploads ----

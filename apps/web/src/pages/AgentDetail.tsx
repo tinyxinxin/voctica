@@ -72,7 +72,8 @@ export function AgentDetail({ id, onBack }: { id: string; onBack: () => void }) 
       if (r.error) setTestOut(t("agents.testError", { error: r.error }));
       else {
         const cites = (r.citations ?? []).map((c: any) => c.docName).join(", ") || t("agents.citationsNone");
-        setTestOut(`${r.text}\n\n${t("agents.testResult", { ms: r.tookMs, citations: cites })}`);
+        const reasoning = r.reasoning ? `【${t("agents.reasoningTitle")}】\n${r.reasoning}\n\n` : "";
+        setTestOut(`${reasoning}${r.text}\n\n${t("agents.testResult", { ms: r.tookMs, citations: cites })}`);
       }
     } catch (e) { setTestOut((e as Error).message); }
     setTesting(false);
@@ -204,6 +205,75 @@ export function AgentDetail({ id, onBack }: { id: string; onBack: () => void }) 
           <div className="field"><label>{t("agents.field.threshold")}</label><input type="number" step="0.05" value={agent.scoreThreshold ?? 0.3} onChange={(e) => patch({ scoreThreshold: Number(e.target.value) })} /></div>
           <div className="field"><label>{t("agents.field.maxTurns")}</label><input type="number" value={agent.maxTurns ?? 8} onChange={(e) => patch({ maxTurns: Number(e.target.value) })} /></div>
           <div className="field"><label>{t("agents.field.maxTokens")}</label><input type="number" value={agent.maxTokens ?? 800} onChange={(e) => patch({ maxTokens: Number(e.target.value) })} /></div>
+        </div>
+      </div>
+
+      <div className="card">
+        <div className="card-head">
+          <div className="card-title">
+            <span className="icon-badge"><Icon name="link" size={16} /></span>
+            <div><h3>{t("agents.pageTitle")}</h3><div className="card-sub">{t("agents.pageSubtitle")}</div></div>
+          </div>
+        </div>
+        <div className="alert info" style={{ wordBreak: "break-all" }}>
+          <Icon name="external" size={15} />
+          <span>{t("agents.standalone")}<a href={`${location.origin}/chat/${agent.id}`} target="_blank" rel="noreferrer"><code>{location.origin}/chat/{agent.id}</code></a></span>
+        </div>
+        <div className="grid2">
+          <div className="field"><label>{t("agents.field.pageTitle")}</label><input value={agent.pageTitle ?? ""} onChange={(e) => patch({ pageTitle: e.target.value })} placeholder={agent.name} /></div>
+          <div className="field"><label>{t("agents.field.pageLogo")}</label><input value={agent.pageLogo ?? ""} onChange={(e) => patch({ pageLogo: e.target.value })} placeholder="https://…/logo.png" /></div>
+        </div>
+        <div className="grid2">
+          <div className="field"><label>{t("agents.field.inputMode")}</label>
+            <Select
+              value={agent.inputMode ?? "both"}
+              onChange={(v) => patch({ inputMode: v ?? "both" })}
+              options={[
+                { value: "voice", label: t("agents.inputMode.voice") },
+                { value: "text", label: t("agents.inputMode.text") },
+                { value: "both", label: t("agents.inputMode.both") }
+              ]}
+            />
+            <span className="hint">{t("agents.inputMode.hint")}</span>
+          </div>
+          <div className="field"><label>{t("agents.field.avatarPosition")}</label>
+            <Select
+              value={agent.avatarPosition ?? "center"}
+              onChange={(v) => patch({ avatarPosition: v ?? "center" })}
+              options={[
+                { value: "top", label: t("agents.pos.top") },
+                { value: "center", label: t("agents.pos.center") },
+                { value: "bottom", label: t("agents.pos.bottom") }
+              ]}
+            />
+          </div>
+          <div className="field"><label>{t("agents.field.showText")}</label>
+            <Select
+              value={agent.showText === false ? "off" : "on"}
+              onChange={(v) => patch({ showText: v !== "off" })}
+              options={[{ value: "on", label: t("common.yes") }, { value: "off", label: t("common.no") }]}
+            />
+            <span className="hint">{t("agents.showText.hint")}</span>
+          </div>
+          <div className="field"><label>{t("agents.field.textPosition")}</label>
+            <Select
+              value={agent.textPosition ?? "bottom"}
+              onChange={(v) => patch({ textPosition: v ?? "bottom" })}
+              disabled={agent.showText === false}
+              options={[
+                { value: "top", label: t("agents.pos.top") },
+                { value: "bottom", label: t("agents.pos.bottom") }
+              ]}
+            />
+          </div>
+          <div className="field"><label>{t("agents.field.thinkingMode")}</label>
+            <Select
+              value={agent.thinkingMode ? "on" : "off"}
+              onChange={(v) => patch({ thinkingMode: v === "on" })}
+              options={[{ value: "off", label: t("common.no") }, { value: "on", label: t("common.yes") }]}
+            />
+            <span className="hint">{t("agents.thinkingMode.hint")}</span>
+          </div>
         </div>
       </div>
 

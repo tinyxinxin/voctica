@@ -28,6 +28,13 @@ function agentDto(a: any) {
     kbIds: JSON.parse(a.kb_ids_json ?? "[]"),
     maxTurns: a.max_turns,
     citations: Boolean(a.citations),
+    thinkingMode: Boolean(a.thinking_mode),
+    showText: a.show_text === undefined ? true : Boolean(a.show_text),
+    textPosition: a.text_position ?? "bottom",
+    avatarPosition: a.avatar_position ?? "center",
+    inputMode: a.input_mode ?? "both",
+    pageTitle: a.page_title ?? "",
+    pageLogo: a.page_logo ?? "",
     createdAt: a.created_at,
     updatedAt: a.updated_at
   };
@@ -49,10 +56,10 @@ export function registerAgentRoutes(app: FastifyInstance): void {
     const now = nowIso();
     getCtx()
       .db.prepare(
-        `INSERT INTO agents (id,name,description,status,llm_provider_id,model,system_prompt,temperature,max_tokens,avatar_id,tts_provider_id,tts_voice,tts_speed,asr_provider_id,asr_language,greeting,fallback_text,top_k,score_threshold,kb_ids_json,max_turns,citations,created_at,updated_at)
-         VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`
+        `INSERT INTO agents (id,name,description,status,llm_provider_id,model,system_prompt,temperature,max_tokens,avatar_id,tts_provider_id,tts_voice,tts_speed,asr_provider_id,asr_language,greeting,fallback_text,top_k,score_threshold,kb_ids_json,max_turns,citations,thinking_mode,show_text,text_position,avatar_position,input_mode,page_title,page_logo,created_at,updated_at)
+         VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`
       )
-      .run(id, b.name, b.description ?? null, "draft", b.llmProviderId ?? null, b.model ?? null, b.systemPrompt ?? "", b.temperature ?? 0.3, b.maxTokens ?? 800, b.avatarId ?? null, b.ttsProviderId ?? null, b.ttsVoice ?? null, b.ttsSpeed ?? 1.0, b.asrProviderId ?? null, b.asrLanguage ?? "zh", b.greeting ?? "", b.fallbackText ?? "", b.topK ?? 5, b.scoreThreshold ?? 0.3, JSON.stringify(b.kbIds ?? []), b.maxTurns ?? 8, b.citations === false ? 0 : 1, now, now);
+      .run(id, b.name, b.description ?? null, "draft", b.llmProviderId ?? null, b.model ?? null, b.systemPrompt ?? "", b.temperature ?? 0.3, b.maxTokens ?? 800, b.avatarId ?? null, b.ttsProviderId ?? null, b.ttsVoice ?? null, b.ttsSpeed ?? 1.0, b.asrProviderId ?? null, b.asrLanguage ?? "zh", b.greeting ?? "", b.fallbackText ?? "", b.topK ?? 5, b.scoreThreshold ?? 0.3, JSON.stringify(b.kbIds ?? []), b.maxTurns ?? 8, b.citations === false ? 0 : 1, b.thinkingMode ? 1 : 0, b.showText === false ? 0 : 1, b.textPosition ?? "bottom", b.avatarPosition ?? "center", b.inputMode ?? "both", b.pageTitle ?? "", b.pageLogo ?? "", now, now);
     reply.code(201);
     return { id };
   });
@@ -64,14 +71,18 @@ export function registerAgentRoutes(app: FastifyInstance): void {
     const b = req.body as any;
     getCtx()
       .db.prepare(
-        `UPDATE agents SET name=?,description=?,llm_provider_id=?,model=?,system_prompt=?,temperature=?,max_tokens=?,avatar_id=?,tts_provider_id=?,tts_voice=?,tts_speed=?,asr_provider_id=?,asr_language=?,greeting=?,fallback_text=?,top_k=?,score_threshold=?,kb_ids_json=?,max_turns=?,citations=?,updated_at=? WHERE id=?`
+        `UPDATE agents SET name=?,description=?,llm_provider_id=?,model=?,system_prompt=?,temperature=?,max_tokens=?,avatar_id=?,tts_provider_id=?,tts_voice=?,tts_speed=?,asr_provider_id=?,asr_language=?,greeting=?,fallback_text=?,top_k=?,score_threshold=?,kb_ids_json=?,max_turns=?,citations=?,thinking_mode=?,show_text=?,text_position=?,avatar_position=?,input_mode=?,page_title=?,page_logo=?,updated_at=? WHERE id=?`
       )
       .run(
         b.name ?? a.name, b.description ?? a.description, b.llmProviderId ?? a.llm_provider_id, b.model ?? a.model, b.systemPrompt ?? a.system_prompt,
         b.temperature ?? a.temperature, b.maxTokens ?? a.max_tokens, b.avatarId ?? a.avatar_id, b.ttsProviderId ?? a.tts_provider_id,
         b.ttsVoice ?? a.tts_voice, b.ttsSpeed ?? a.tts_speed, b.asrProviderId ?? a.asr_provider_id, b.asrLanguage ?? a.asr_language,
         b.greeting ?? a.greeting, b.fallbackText ?? a.fallback_text, b.topK ?? a.top_k, b.scoreThreshold ?? a.score_threshold,
-        b.kbIds ? JSON.stringify(b.kbIds) : a.kb_ids_json, b.maxTurns ?? a.max_turns, b.citations === undefined ? a.citations : b.citations ? 1 : 0, nowIso(), id
+        b.kbIds ? JSON.stringify(b.kbIds) : a.kb_ids_json, b.maxTurns ?? a.max_turns, b.citations === undefined ? a.citations : b.citations ? 1 : 0,
+        b.thinkingMode === undefined ? a.thinking_mode : b.thinkingMode ? 1 : 0,
+        b.showText === undefined ? a.show_text : b.showText ? 1 : 0,
+        b.textPosition ?? a.text_position, b.avatarPosition ?? a.avatar_position, b.inputMode ?? a.input_mode,
+        b.pageTitle ?? a.page_title, b.pageLogo ?? a.page_logo, nowIso(), id
       );
     return { ok: true };
   });

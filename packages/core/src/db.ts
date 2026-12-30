@@ -151,6 +151,13 @@ export function migrate(db: DatabaseSync): void {
       kb_ids_json TEXT NOT NULL DEFAULT '[]',
       max_turns INTEGER NOT NULL DEFAULT 8,
       citations INTEGER NOT NULL DEFAULT 1,
+      thinking_mode INTEGER NOT NULL DEFAULT 0,
+      show_text INTEGER NOT NULL DEFAULT 1,
+      text_position TEXT NOT NULL DEFAULT 'bottom',
+      avatar_position TEXT NOT NULL DEFAULT 'center',
+      input_mode TEXT NOT NULL DEFAULT 'both',
+      page_title TEXT NOT NULL DEFAULT '',
+      page_logo TEXT NOT NULL DEFAULT '',
       created_at TEXT NOT NULL,
       updated_at TEXT NOT NULL
     );
@@ -175,5 +182,20 @@ export function migrate(db: DatabaseSync): void {
     db.exec("ALTER TABLE llm_providers ADD COLUMN provider_type TEXT NOT NULL DEFAULT 'chat'");
     // Providers already referenced by a knowledge base are embedding providers.
     db.exec("UPDATE llm_providers SET provider_type='embedding' WHERE id IN (SELECT embedding_provider_id FROM knowledge_bases WHERE embedding_provider_id IS NOT NULL)");
+  }
+
+  // Agent presentation / behaviour options added in v0.2.
+  const agentCols = (db.prepare("PRAGMA table_info(agents)").all() as Array<{ name: string }>).map((c) => c.name);
+  const agentMigrations: Array<[string, string]> = [
+    ["thinking_mode", "INTEGER NOT NULL DEFAULT 0"],
+    ["show_text", "INTEGER NOT NULL DEFAULT 1"],
+    ["text_position", "TEXT NOT NULL DEFAULT 'bottom'"],
+    ["avatar_position", "TEXT NOT NULL DEFAULT 'center'"],
+    ["input_mode", "TEXT NOT NULL DEFAULT 'both'"],
+    ["page_title", "TEXT NOT NULL DEFAULT ''"],
+    ["page_logo", "TEXT NOT NULL DEFAULT ''"]
+  ];
+  for (const [name, ddl] of agentMigrations) {
+    if (!agentCols.includes(name)) db.exec(`ALTER TABLE agents ADD COLUMN ${name} ${ddl}`);
   }
 }

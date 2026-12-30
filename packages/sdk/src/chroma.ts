@@ -25,23 +25,30 @@ uniform float uDespill;
 in vec2 vUv;
 out vec4 outColor;
 
-vec3 rgb2ycc(vec3 c) {
-  // BT.709-ish luma and chroma difference (Cb/Cr)
-  float y = dot(c, vec3(0.2126, 0.7152, 0.0722));
-  return vec3(y, c.b - y, c.r - y);
+// "Greenness": how much the green channel dominates the strongest of R/B.
+// Pure green screen ≈ 1.0, skin/clothes/white ≈ 0.0–0.2. This is a far more
+// stable key signal than raw chroma distance because it is independent of
+// luma and of how unevenly the screen is lit.
+float greenness(vec3 c) {
+  return c.g - max(c.r, c.b);
 }
 
 void main() {
   vec4 tex = texture(uTex, vUv);
   vec3 c = tex.rgb;
-  vec3 ycc = rgb2ycc(c);
-  vec3 key = rgb2ycc(uKeyColor);
-  float d = distance(ycc.yz, key.yz);
-  float alpha = smoothstep(uThreshold, uThreshold + uFeather, d);
-  // despill: pull the key hue back toward neutral using luma
-  vec3 neutral = vec3(ycc.x);
-  vec3 despilled = mix(c, neutral, clamp(uDespill, 0.0, 1.0));
-  outColor = vec4(despilled, alpha);
+  float g = greenness(c);
+  // Key only pixels whose dominant colour is the configured key colour:
+  // normalise the key's greenness so other screen colours (blue screens) work.
+  float kg = max(greenness(uKeyColor), 0.15);
+  float alpha = 1.0 - smoothstep(uThreshold * kg, (uThreshold + uFeather) * kg, g);
+  // Despill: only where green exceeds its neighbours, pull green down to the
+  // average of red/blue so edge pixels lose their green fringe but the rest of
+  // the picture keeps its true colours.
+  float spill = max(0.0, c.g - max(c.r, c.b));
+  vec3 despilled = vec3(c.r, c.g - spill * clamp(uDespill, 0.0, 1.0), c.b);
+  // On semi-transparent edge pixels blend toward the despilled colour.
+  vec3 outRgb = despilled;
+  outColor = vec4(outRgb, alpha*tex.a);
 }`;
 
 function hexToRgb(hex: string): [number, number, number] {
@@ -60,6 +67,7 @@ export class ChromaKeyRenderer {
   private options: ChromaOptions;
   private raf = 0;
   private video: HTMLVideoElement | null = null;
+  private videoProvider: (() => HTMLVideoElement | null) | null = null;
   private running = false;
   private onFrame?: () => void;
 
@@ -116,12 +124,23 @@ export class ChromaKeyRenderer {
     gl.clearColor(0, 0, 0, 0);
   }
 
-  start(video: HTMLVideoElement): void {
-    this.video = video;
+  /**
+   * Starts the render loop. `source` is either a fixed video element or a
+   * provider function evaluated every frame (so the caller can swap between
+   * the idle and talking videos without restarting the renderer).
+   */
+  start(source: HTMLVideoElement | (() => HTMLVideoElement | null)): void {
+    if (typeof source === "function") {
+      this.videoProvider = source;
+    } else {
+      this.video = source;
+      this.videoProvider = null;
+    }
     this.running = true;
     const tick = () => {
-      if (!this.running || !this.video) return;
-      this.draw(this.video);
+      if (!this.running) return;
+      const v = this.videoProvider ? this.videoProvider() : this.video;
+      if (v) this.draw(v);
       this.raf = requestAnimationFrame(tick);
     };
     this.raf = requestAnimationFrame(tick);

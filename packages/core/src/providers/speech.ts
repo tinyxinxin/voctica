@@ -36,26 +36,32 @@ export const openAiTts: TtsProvider = {
   }
 };
 
-/** Edge TTS via the free msedge-tts edge endpoint. */
+/** Edge TTS through the free Microsoft Edge read-aloud service (via msedge-tts). */
 export const edgeTts: TtsProvider = {
   async synthesize(cfg, req): Promise<AudioChunk> {
-    const voice = req.voice ?? cfg.defaultVoice ?? "zh-CN-XiaoxiaoNeural";
-    const escaped = req.text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-    const ssml = `<speak version='1.0' xmlns='http://www.w3.org/2001/10/synthesis' xml:lang='en-US'><voice name='${voice}'><prosody rate='${Math.round(((req.speed ?? 1) - 1) * 100)}%'>${escaped}</prosody></voice></speak>`;
-    const res = await fetch(
-      `https://speech.platform.bing.com/consumer/speech/synthesize/readaloud/edge/v1?TrustedClientToken=6A5AA1D4EAFF4E9FB37E23D68491D6F4&OutputFormat=audio-24khz-48kbitrate-mono-mp3`,
-      {
-        method: "POST",
-        headers: {
-          "content-type": "application/ssml+xml",
-          "X-Microsoft-OutputFormat": "audio-24khz-48kbitrate-mono-mp3",
-          "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120 Safari/537.36"
-        },
-        body: ssml
-      }
-    );
-    if (!res.ok) throw new Error(`Edge TTS failed: HTTP ${res.status}`);
-    return { data: new Uint8Array(await res.arrayBuffer()), mime: "audio/mpeg" };
+    const { MsEdgeTTS, OUTPUT_FORMAT } = await import("msedge-tts");
+    const voice = req.voice || cfg.defaultVoice || "zh-CN-XiaoxiaoNeural";
+    const localeMatch = voice.match(/^([a-z]{2,3}-[A-Za-z]{2,4})-/);
+    const voiceLocale = localeMatch ? localeMatch[1] : "zh-CN";
+    const tts = new MsEdgeTTS();
+    try {
+      await tts.setMetadata(voice, OUTPUT_FORMAT.AUDIO_24KHZ_48KBITRATE_MONO_MP3, { voiceLocale });
+      const ratePercent = Math.round(((req.speed ?? 1) - 1) * 100);
+      const opts = ratePercent !== 0 ? { rate: ratePercent } : undefined;
+      const { audioStream } = tts.toStream(req.text, opts as any);
+      const chunks: Buffer[] = [];
+      await new Promise<void>((resolve, reject) => {
+        const timer = setTimeout(() => reject(new Error("Edge TTS timeout")), 30000);
+        audioStream.on("data", (c: Buffer) => chunks.push(Buffer.isBuffer(c) ? c : Buffer.from(c)));
+        audioStream.on("end", () => { clearTimeout(timer); resolve(); });
+        audioStream.on("error", (e: Error) => { clearTimeout(timer); reject(e); });
+      });
+      const buf = Buffer.concat(chunks);
+      if (buf.length === 0) throw new Error("Edge TTS returned no audio");
+      return { data: new Uint8Array(buf), mime: "audio/mpeg" };
+    } finally {
+      try { tts.close(); } catch { /* ignore */ }
+    }
   },
   async test(cfg): Promise<TestResult> {
     const started = Date.now();

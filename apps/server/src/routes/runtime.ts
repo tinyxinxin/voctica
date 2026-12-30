@@ -53,6 +53,13 @@ export function publicAgentConfig(agent: RuntimeAgent) {
     greeting: agent.greeting,
     status: agent.status,
     sampling: { maxTurns: agent.maxTurns },
+    thinkingMode: agent.thinkingMode,
+    showText: agent.showText,
+    textPosition: agent.textPosition,
+    avatarPosition: agent.avatarPosition,
+    inputMode: agent.inputMode,
+    pageTitle: agent.pageTitle || agent.name,
+    pageLogo: agent.pageLogo || "",
     tts: agent.tts ? { vendor: (agent.tts.cfg as any).vendor ?? agent.tts.cfg.kind, voice: agent.tts.voice, speed: agent.tts.speed } : null,
     asr: agent.asr ? { vendor: (agent.asr as any).vendor ?? agent.asr.kind, language: agent.asrLanguage } : null,
     avatar: avatar
@@ -84,6 +91,16 @@ export function registerRuntimeRoutes(app: FastifyInstance): void {
     return { sessionId, wsPath: `/api/v1/session/${sessionId}/ws`, agent: publicAgentConfig(agent) };
   });
 
+  /** Public standalone page mode: create a session for a published agent by id (no key). */
+  app.post("/api/v1/page/:agentId/session", async (req, reply) => {
+    const agentId = (req.params as any).agentId;
+    const agent = loadRuntimeAgent(agentId);
+    if (!agent || agent.status !== "published") { reply.code(403); return { error: "agent_not_available" }; }
+    const sessionId = newId("ses");
+    sessions.set(sessionId, { agent, history: [] });
+    return { sessionId, wsPath: `/api/v1/session/${sessionId}/ws`, agent: publicAgentConfig(agent) };
+  });
+
   /** Public embed page info (used by the standalone SDK page). */
   app.get("/api/v1/embed/:key", async (req, reply) => {
     const key = findKeyByPlain((req.params as any).key);
@@ -111,14 +128,16 @@ export function registerRuntimeRoutes(app: FastifyInstance): void {
     }
     const messages = buildMessages(agent, hits, (body.history ?? []) as ChatMessage[], question);
     let text = "";
+    let reasoning = "";
     try {
-      for await (const seg of splitSentences(openAiCompatibleLlm.chat(agent.llm!, { messages, model: agent.model ?? undefined, temperature: agent.temperature, maxTokens: agent.maxTokens }))) {
-        text += seg.sentence;
+      for await (const ev of answerStream({ ...agent, tts: null }, messages)) {
+        if (ev.type === "reasoning" && ev.text) reasoning += ev.text;
+        if (ev.type === "delta" && ev.text) text += ev.text;
       }
     } catch (error) {
       return { error: `llm_failed: ${(error as Error).message}` };
     }
-    return { text, citations: hits.map((h) => ({ docName: h.docName, ord: h.ord, score: h.score })), tookMs: Date.now() - started, hasTts: Boolean(agent.tts) };
+    return { text, reasoning, citations: hits.map((h) => ({ docName: h.docName, ord: h.ord, score: h.score })), tookMs: Date.now() - started, hasTts: Boolean(agent.tts) };
   });
 }
 
@@ -221,10 +240,15 @@ async function handleText(socket: WebSocket, send: (o: unknown) => void, state: 
   const messages = buildMessages(agent, hits, state.history, text);
   state.history.push({ role: "user", content: text });
   let full = "";
+  let reasoning = "";
   try {
     for await (const ev of answerStream(agent, messages, abort.signal)) {
       if (abort.signal.aborted) break;
-      if (ev.type === "delta" && ev.text) {
+      if (ev.type === "reasoning" && ev.text) {
+        reasoning += ev.text;
+        send({ type: "llm.reasoning", text: ev.text });
+        send({ type: "state", value: "thinking" });
+      } else if (ev.type === "delta" && ev.text) {
         full += ev.text;
         send({ type: "llm.delta", text: ev.text });
         send({ type: "state", value: "speaking" });
@@ -237,6 +261,6 @@ async function handleText(socket: WebSocket, send: (o: unknown) => void, state: 
     if (!abort.signal.aborted) send({ type: "error", message: `llm_failed: ${(error as Error).message}` });
   }
   if (full) state.history.push({ role: "assistant", content: full });
-  send({ type: "llm.done", text: full, citations: hits.map((h) => ({ docName: h.docName, ord: h.ord })) });
+  send({ type: "llm.done", text: full, reasoning, citations: hits.map((h) => ({ docName: h.docName, ord: h.ord })) });
   if (!abort.signal.aborted) send({ type: "state", value: "idle" });
 }

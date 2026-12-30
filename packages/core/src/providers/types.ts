@@ -17,6 +17,8 @@ export interface ChatMessage {
 
 export interface ChatDelta {
   content: string;
+  /** Reasoning / chain-of-thought text (never spoken by TTS). */
+  reasoning?: string;
   done?: boolean;
 }
 
@@ -26,6 +28,11 @@ export interface ChatRequest {
   temperature?: number;
   maxTokens?: number;
   signal?: AbortSignal;
+  /**
+   * Send `enable_thinking` to the provider. Used by DashScope-compatible
+   * endpoints (e.g. qwen3.6-plus) where thinking is toggled per request.
+   */
+  enableThinking?: boolean;
 }
 
 export interface TestResult {

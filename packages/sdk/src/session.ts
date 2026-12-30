@@ -1,9 +1,11 @@
 export type SdkState = "idle" | "listening" | "thinking" | "speaking" | "error";
-export type SdkEvent = "ready" | "state" | "asr" | "reply" | "audio" | "error";
+export type SdkEvent = "ready" | "state" | "asr" | "reasoning" | "reply" | "audio" | "error";
 
 export interface VocticaOptions {
-  /** Agent embed key (voc_...). */
-  agentKey: string;
+  /** Agent embed key (voc_...) or, in page mode, the agent id. */
+  agentKey?: string;
+  /** Standalone page mode: public agent id (no key needed). */
+  agentId?: string;
   /** API base URL; defaults to the script's origin. */
   baseUrl?: string;
   /** Container element or selector for the avatar canvas. */
@@ -14,6 +16,8 @@ export interface VocticaOptions {
   captions?: boolean;
   /** UI language. */
   lang?: "zh" | "en";
+  /** "bubble" = floating widget for embedding; "page" = full-screen standalone page. */
+  mode?: "bubble" | "page";
   /** Position of the floating bubble. */
   position?: "bottom-right" | "bottom-left" | "inline";
   /** Custom theme colors. */
@@ -24,6 +28,13 @@ export interface AgentPublicConfig {
   id: string;
   name: string;
   greeting: string;
+  thinkingMode?: boolean;
+  showText?: boolean;
+  textPosition?: "top" | "bottom" | "left" | "right";
+  avatarPosition?: "top" | "center" | "bottom";
+  inputMode?: "voice" | "text" | "both";
+  pageTitle?: string;
+  pageLogo?: string;
   avatar: {
     keyColor: string;
     chroma: { threshold?: number; feather?: number; despill?: number } | null;
@@ -127,6 +138,12 @@ export class AudioQueue {
   private ensure(): AudioContext {
     if (!this.ctx) this.ctx = new AudioContext();
     return this.ctx;
+  }
+
+  /** Resume the AudioContext after a user gesture (autoplay policy). */
+  async ensureRunning(): Promise<void> {
+    const ctx = this.ensure();
+    if (ctx.state === "suspended") await ctx.resume().catch(() => undefined);
   }
 
   async enqueue(data: Uint8Array, mime: string): Promise<void> {

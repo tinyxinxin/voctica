@@ -304,7 +304,28 @@ const zh = {
   "agents.field.topK": "Top-K",
   "agents.field.threshold": "相似度阈值",
   "agents.field.maxTurns": "最大上下文轮数",
-  "agents.field.maxTokens": "最大输出 token"
+  "agents.field.maxTokens": "最大输出 token",
+  "agents.pageTitle": "独立访问页面",
+  "agents.pageSubtitle": "生成可直接打开的数字人页面，适合手机、平板、大屏等终端",
+  "agents.field.pageTitle": "页面标题",
+  "agents.field.pageLogo": "页面 Logo 地址",
+  "agents.field.inputMode": "输入方式",
+  "agents.inputMode.voice": "纯语音对话",
+  "agents.inputMode.text": "文字输入",
+  "agents.inputMode.both": "文字 + 语音",
+  "agents.inputMode.hint": "纯语音模式下隐藏输入框；文字输入模式隐藏麦克风按钮",
+  "agents.field.avatarPosition": "人物位置",
+  "agents.field.showText": "同步显示文字内容",
+  "agents.showText.hint": "关闭后，回复文字与思考过程都不在页面上显示（语音仍正常播报）",
+  "agents.field.textPosition": "文字显示位置",
+  "agents.field.thinkingMode": "开启思考模式",
+  "agents.thinkingMode.hint": "开启后模型先输出思考过程（仅显示文字，不会被语音播报），再给出正式回答",
+  "agents.pos.top": "顶部",
+  "agents.pos.center": "居中",
+  "agents.pos.bottom": "底部",
+  "agents.reasoningTitle": "思考过程",
+  "common.yes": "是",
+  "common.no": "否"
 } as const;
 
 type Key = keyof typeof zh;
@@ -608,7 +629,28 @@ const en: Record<Key, string> = {
   "agents.field.topK": "Top-K",
   "agents.field.threshold": "Similarity threshold",
   "agents.field.maxTurns": "Max context turns",
-  "agents.field.maxTokens": "Max output tokens"
+  "agents.field.maxTokens": "Max output tokens",
+  "agents.pageTitle": "Standalone page",
+  "agents.pageSubtitle": "A directly openable digital human page for phones, tablets and kiosks",
+  "agents.field.pageTitle": "Page title",
+  "agents.field.pageLogo": "Page logo URL",
+  "agents.field.inputMode": "Input mode",
+  "agents.inputMode.voice": "Voice only",
+  "agents.inputMode.text": "Text only",
+  "agents.inputMode.both": "Text + voice",
+  "agents.inputMode.hint": "Voice mode hides the text box; text mode hides the mic button",
+  "agents.field.avatarPosition": "Avatar position",
+  "agents.field.showText": "Show text synchronously",
+  "agents.showText.hint": "When off, reply text and reasoning are not shown (speech still plays)",
+  "agents.field.textPosition": "Text position",
+  "agents.field.thinkingMode": "Enable thinking mode",
+  "agents.thinkingMode.hint": "The model first streams its reasoning (text only, never spoken), then the final answer",
+  "agents.pos.top": "Top",
+  "agents.pos.center": "Center",
+  "agents.pos.bottom": "Bottom",
+  "agents.reasoningTitle": "Reasoning",
+  "common.yes": "Yes",
+  "common.no": "No"
 };
 
 const dicts: Record<Lang, Record<Key, string>> = { zh, en };

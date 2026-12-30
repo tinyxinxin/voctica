@@ -18,9 +18,5 @@ jobs:
       - name: Install ffmpeg and poppler
         run: sudo apt-get update && sudo apt-get install -y ffmpeg poppler-utils unzip
       - run: pnpm install --frozen-lockfile
-      - run: pnpm --filter @voctica/shared build
-      - run: pnpm --filter @voctica/core build
-      - run: pnpm --filter @voctica/sdk build
-      - run: pnpm --filter @voctica/web build
-      - run: pnpm --filter @voctica/server build
-      - run: pnpm test
+      - name: Test gate (build every package, then unit + API integration tests)
+        run: pnpm test:gate

@@ -27,15 +27,18 @@ export class AvatarPlayer {
       v.loop = true;
       v.playsInline = true;
       v.preload = "auto";
+      // The raw videos stay in the DOM (so they decode and can be drawn to the
+      // WebGL canvas) but are visually hidden — only the keyed canvas is shown.
       v.style.position = "absolute";
       v.style.inset = "0";
       v.style.width = "100%";
       v.style.height = "100%";
       v.style.objectFit = "cover";
-      v.style.transition = `opacity ${this.fadeMs}ms ease`;
       v.style.opacity = "0";
+      v.style.pointerEvents = "none";
+      v.style.zIndex = "-1";
+      v.setAttribute("aria-hidden", "true");
     }
-    this.idle.style.opacity = "1";
     if (assets.idle) this.idle.src = assets.idle;
     if (assets.talking) this.talking.src = assets.talking;
     this.idle.poster = assets.coverUrl ?? "";
@@ -54,10 +57,14 @@ export class AvatarPlayer {
 
   setSpeaking(speaking: boolean): void {
     this.target = speaking ? "talking" : "idle";
-    if (this.target === this.current) return;
     this.current = this.target;
-    this.idle.style.opacity = this.target === "idle" ? "1" : "0";
-    this.talking.style.opacity = this.target === "talking" ? "1" : "0";
+  }
+
+  /** The video element that should currently be drawn to the keyed canvas. */
+  activeVideo(): HTMLVideoElement | null {
+    if (this.current === "talking" && this.talking.src) return this.talking;
+    if (this.idle.src) return this.idle;
+    return this.talking.src ? this.talking : null;
   }
 
   pause(): void {

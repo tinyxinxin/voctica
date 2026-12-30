@@ -32,6 +32,14 @@ export interface RuntimeAgent {
   kbIds: string[];
   maxTurns: number;
   citations: boolean;
+  /** Send enable_thinking to the LLM; reasoning is shown as text, never spoken. */
+  thinkingMode: boolean;
+  showText: boolean;
+  textPosition: string;
+  avatarPosition: string;
+  inputMode: string;
+  pageTitle: string;
+  pageLogo: string;
 }
 
 function decrypt(enc: string | null): string | undefined {
@@ -104,7 +112,14 @@ export function loadRuntimeAgent(id: string): RuntimeAgent | null {
     scoreThreshold: a.score_threshold,
     kbIds: JSON.parse(a.kb_ids_json ?? "[]"),
     maxTurns: a.max_turns,
-    citations: Boolean(a.citations)
+    citations: Boolean(a.citations),
+    thinkingMode: Boolean(a.thinking_mode),
+    showText: a.show_text === undefined ? true : Boolean(a.show_text),
+    textPosition: a.text_position ?? "bottom",
+    avatarPosition: a.avatar_position ?? "center",
+    inputMode: a.input_mode ?? "both",
+    pageTitle: a.page_title ?? "",
+    pageLogo: a.page_logo ?? ""
   };
 }
 
@@ -150,31 +165,64 @@ export function buildMessages(agent: RuntimeAgent, hits: SearchHit[], history: C
   return [{ role: "system", content: system }, ...history.slice(-agent.maxTurns * 2), { role: "user", content: question }];
 }
 
-/** Streams the answer, splitting into sentences and synthesizing each sentence. */
+/**
+ * Streams the answer: reasoning deltas are forwarded as `reasoning` events
+ * (text only — never sent to TTS), content deltas are split into sentences and
+ * synthesized one sentence at a time.
+ */
 export async function* answerStream(
   agent: RuntimeAgent,
   messages: ChatMessage[],
   signal?: AbortSignal
-): AsyncGenerator<{ type: "delta" | "sentence" | "audio" | "done"; text?: string; audio?: { data: Uint8Array; mime: string }; error?: string }> {
+): AsyncGenerator<{ type: "reasoning" | "delta" | "sentence" | "audio" | "done"; text?: string; audio?: { data: Uint8Array; mime: string }; error?: string }> {
   if (!agent.llm) throw new Error("agent has no LLM provider configured");
   const deltas = openAiCompatibleLlm.chat(agent.llm, {
     messages,
     model: agent.model ?? undefined,
     temperature: agent.temperature,
     maxTokens: agent.maxTokens,
-    signal
+    signal,
+    enableThinking: agent.thinkingMode
   });
-  for await (const seg of splitSentences(deltas)) {
-    yield { type: "delta", text: seg.sentence };
+  let buffer = "";
+  const boundary = /[。！？!?\n]|[.](?=\s|$)/;
+  const flush = async function* (force: boolean): AsyncGenerator<any> {
+    let match: RegExpExecArray | null;
+    while ((match = boundary.exec(buffer)) !== null) {
+      const idx = match.index + match[0].length;
+      const sentence = buffer.slice(0, idx).trim();
+      buffer = buffer.slice(idx);
+      if (sentence) yield* emitSentence(sentence);
+    }
+    if (force && buffer.trim()) {
+      const sentence = buffer.trim();
+      buffer = "";
+      yield* emitSentence(sentence);
+    }
+  };
+  const emitSentence = async function* (sentence: string): AsyncGenerator<any> {
+    yield { type: "delta", text: sentence };
     if (agent.tts) {
       try {
-        const chunk = await synthesize(agent.tts, seg.sentence);
-        if (chunk) yield { type: "audio", text: seg.sentence, audio: { data: chunk.data, mime: chunk.mime } };
+        const chunk = await synthesize(agent.tts, sentence);
+        if (chunk) yield { type: "audio", text: sentence, audio: { data: chunk.data, mime: chunk.mime } };
       } catch (error) {
-        yield { type: "audio", text: seg.sentence, error: (error as Error).message };
+        yield { type: "audio", text: sentence, error: (error as Error).message };
       }
     }
+  };
+  for await (const d of deltas) {
+    // Reasoning text is only surfaced when the agent opted into thinking mode.
+    // With thinking off some models still emit reasoning_content internally; it
+    // is dropped here and is never part of the spoken / captioned text.
+    if (d.reasoning && agent.thinkingMode) yield { type: "reasoning", text: d.reasoning };
+    if (d.content) {
+      buffer += d.content;
+      yield* flush(false);
+    }
+    if (d.done) break;
   }
+  yield* flush(true);
   yield { type: "done" };
 }
 

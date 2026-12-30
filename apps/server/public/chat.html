@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Voctica</title>
+  <style>
+    html, body { margin: 0; height: 100%; background: #f5f6f7; }
+    #app { min-height: 100vh; display: flex; flex-direction: column; }
+    .voc-fatal { margin: auto; padding: 24px; color: #646a73; font-family: system-ui, sans-serif; }
+  </style>
+</head>
+<body>
+  <div id="app"></div>
+  <script src="/sdk/voctica.iife.js"></script>
+  <script>
+    (function () {
+      var api = window.Voctica;
+      var Ctor = api && (api.Voctica || api);
+      var m = location.pathname.match(/\/chat\/([^/?#]+)/);
+      var agentId = m ? decodeURIComponent(m[1]) : new URLSearchParams(location.search).get("id");
+      var app = document.getElementById("app");
+      if (!agentId || !Ctor) {
+        app.innerHTML = '<div class="voc-fatal">Missing agent id or SDK failed to load.</div>';
+        return;
+      }
+      var dh = new Ctor({ agentId: agentId, baseUrl: location.origin, mode: "page", mount: "#app" });
+      window.__voctica = dh;
+      dh.start().catch(function (e) {
+        app.innerHTML = '<div class="voc-fatal">Failed to start: ' + (e && e.message ? e.message : e) + '</div>';
+      });
+    })();
+  </script>
+</body>
+</html>
