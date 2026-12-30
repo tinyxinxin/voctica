@@ -5,7 +5,7 @@ import { Knowledge } from "./pages/Knowledge.js";
 import { Avatars } from "./pages/Avatars.js";
 import { Agents } from "./pages/Agents.js";
 import { Icon, type IconName } from "./components/Icon.js";
-import { LogoLockup } from "./components/Logo.js";
+import { LogoMark } from "./components/Logo.js";
 import { I18nProvider, LangSwitch, useI18n } from "./i18n.js";
 
 type Page = "agents" | "knowledge" | "avatars" | "providers";
@@ -39,66 +39,62 @@ function Shell() {
   }, []);
 
   if (user === undefined) {
-    return (
-      <div className="login-wrap">
-        <div className="login-pane" style={{ gridColumn: "1 / -1" }}>
-          <div className="muted">{t("loading")}</div>
-        </div>
-      </div>
-    );
+    return <div className="login-wrap"><div className="login-main"><div className="muted">{t("loading")}</div></div></div>;
   }
   if (!user) return <Login onLogin={setUser} />;
 
   const current = NAV.find((n) => n.id === page)!;
+  const initial = (user.username || "U").slice(0, 1).toUpperCase();
+
   return (
     <div className="app">
-      <nav className="side">
-        <div className="side-brand">
-          <LogoLockup size={34} dark subtitle={t("app.subtitle")} />
+      <header className="topbar">
+        <div className="topbar-brand">
+          <LogoMark size={30} />
+          <span className="topbar-title">Voctica</span>
+          <span className="topbar-divider" />
+          <span className="muted">{t("app.subtitle")}</span>
         </div>
-        <div className="side-label">{t("nav.workspace")}</div>
-        {NAV.slice(0, 1).map((n) => (
-          <a key={n.id} className={`nav ${page === n.id ? "active" : ""}`} onClick={() => setPage(n.id)}>
-            <Icon name={n.icon} size={17} />
-            <span>{t(n.labelKey)}</span>
-          </a>
-        ))}
-        <div className="side-label">{t("nav.content")}</div>
-        {NAV.slice(1).map((n) => (
-          <a key={n.id} className={`nav ${page === n.id ? "active" : ""}`} onClick={() => setPage(n.id)}>
-            <Icon name={n.icon} size={17} />
-            <span>{t(n.labelKey)}</span>
-          </a>
-        ))}
-        <div className="spacer" />
-        <div className="side-foot">
-          <div className="side-tools">
-            <LangSwitch />
-            <button className="side-theme" title={t("theme.toggle")} onClick={toggleTheme}>
-              <Icon name={theme === "dark" ? "sun" : "moon"} size={15} />
-            </button>
-          </div>
-          <a className="nav logout" onClick={async () => { await api.post("/api/auth/logout"); location.reload(); }}>
-            <Icon name="logout" size={16} />
-            <span>{t("nav.signout", { user: user.username })}</span>
-          </a>
-          <div className="side-version">Voctica v{VERSION}</div>
+        <div className="topbar-spacer" />
+        <div className="topbar-tools">
+          <LangSwitch />
+          <button className="icon-button" title={t("theme.toggle")} onClick={toggleTheme}>
+            <Icon name={theme === "dark" ? "sun" : "moon"} size={17} />
+          </button>
+          <button className="user-chip" title={t("nav.signout", { user: user.username })} onClick={async () => { await api.post("/api/auth/logout"); location.reload(); }}>
+            <span className="user-avatar">{initial}</span>
+            <span>{user.username}</span>
+            <Icon name="logout" size={14} />
+          </button>
         </div>
-      </nav>
-      <main className="main">
-        <div className="page">
-          <div className="page-head">
-            <div>
-              <h2>{t(current.labelKey)}</h2>
-              <p>{t(current.hintKey)}</p>
+      </header>
+      <div className="body-row">
+        <nav className="side">
+          <div className="side-label">{t("nav.workspace")}</div>
+          {NAV.map((n) => (
+            <a key={n.id} className={`nav ${page === n.id ? "active" : ""}`} onClick={() => setPage(n.id)}>
+              <Icon name={n.icon} size={18} />
+              <span>{t(n.labelKey)}</span>
+            </a>
+          ))}
+        </nav>
+        <main className="main">
+          <div className="page-view">
+            <div className="page-head">
+              <div>
+                <h2>{t(current.labelKey)}</h2>
+                <p>{t(current.hintKey)}</p>
+              </div>
+            </div>
+            <div className="page-body">
+              {page === "providers" && <Providers />}
+              {page === "knowledge" && <Knowledge />}
+              {page === "avatars" && <Avatars />}
+              {page === "agents" && <Agents />}
             </div>
           </div>
-          {page === "providers" && <Providers />}
-          {page === "knowledge" && <Knowledge />}
-          {page === "avatars" && <Avatars />}
-          {page === "agents" && <Agents />}
-        </div>
-      </main>
+        </main>
+      </div>
     </div>
   );
 }
@@ -108,7 +104,7 @@ function Login({ onLogin }: { onLogin: (u: any) => void }) {
   const [password, setPassword] = useState("");
   const [err, setErr] = useState("");
   const [busy, setBusy] = useState(false);
-  const [theme, toggleTheme] = useTheme();
+  const [theme] = useTheme();
   const { t } = useI18n();
   const submit = async () => {
     if (busy) return;
@@ -124,10 +120,19 @@ function Login({ onLogin }: { onLogin: (u: any) => void }) {
   };
   return (
     <div className="login-wrap">
-      <div className="login-hero">
-        <div className="hero-grid" />
-        <div className="hero-top">
-          <LogoLockup size={40} dark subtitle={t("login.heroTagline")} />
+      <div className="login-topbar">
+        <div className="brand-cluster">
+          <LogoMark size={34} />
+          <span className="logo-word" style={{ color: "var(--text)", fontSize: 20 }}>Voctica</span>
+          <span className="topbar-divider" />
+          <span style={{ color: "var(--mk-N600)", fontSize: 16 }}>{t("login.heroTagline")}</span>
+        </div>
+        <div className="row">
+          <LangSwitch />
+        </div>
+      </div>
+      <div className="login-main">
+        <div className="login-decoration">
           <h1>
             {t("login.heroTitle1")}
             <br />
@@ -135,21 +140,13 @@ function Login({ onLogin }: { onLogin: (u: any) => void }) {
             <em>{t("login.heroTitle2Em")}</em>
           </h1>
           <p className="lead">{t("login.heroLead")}</p>
-          <div className="hero-points">
-            <div className="hero-point"><Icon name="sparkles" size={16} /> {t("login.point.hologram")}</div>
-            <div className="hero-point"><Icon name="speaker" size={16} /> {t("login.point.voice")}</div>
-            <div className="hero-point"><Icon name="knowledge" size={16} /> {t("login.point.rag")}</div>
-            <div className="hero-point"><Icon name="link" size={16} /> {t("login.point.embed")}</div>
+          <div className="login-points">
+            <div className="login-point"><Icon name="sparkles" size={16} /> {t("login.point.hologram")}</div>
+            <div className="login-point"><Icon name="speaker" size={16} /> {t("login.point.voice")}</div>
+            <div className="login-point"><Icon name="knowledge" size={16} /> {t("login.point.rag")}</div>
+            <div className="login-point"><Icon name="link" size={16} /> {t("login.point.embed")}</div>
           </div>
-        </div>
-        <div className="hero-foot">{t("login.heroFoot")}</div>
-      </div>
-      <div className="login-pane">
-        <div className="login-tools">
-          <LangSwitch />
-          <button className="theme-toggle" title={t("theme.toggle")} onClick={toggleTheme}>
-            <Icon name={theme === "dark" ? "sun" : "moon"} size={16} />
-          </button>
+          <LoginArt />
         </div>
         <div className="login-card">
           <h2>{t("login.welcome")}</h2>
@@ -175,6 +172,50 @@ function Login({ onLogin }: { onLogin: (u: any) => void }) {
         </div>
       </div>
     </div>
+  );
+}
+
+/** Flat illustration: an avatar card with a waveform — MaxKB-style clean art. */
+function LoginArt() {
+  return (
+    <svg className="login-art" viewBox="0 0 420 210" fill="none" aria-hidden="true">
+      <rect x="0" y="0" width="420" height="210" rx="14" fill="rgb(var(--mk-primary-rgb) / 6%)" />
+      <rect x="18" y="20" width="150" height="170" rx="12" fill="#fff" stroke="var(--mk-N300)" />
+      <circle cx="93" cy="82" r="30" fill="var(--mk-primary-light)" />
+      <circle cx="93" cy="76" r="13" fill="var(--mk-primary)" opacity="0.85" />
+      <path d="M66 112c7-12 16-18 27-18s20 6 27 18" stroke="var(--mk-primary)" strokeWidth="8" strokeLinecap="round" opacity="0.5" />
+      <rect x="92" y="150" width="2" height="26" rx="1" fill="var(--mk-primary)" />
+      <rect x="82" y="157" width="2" height="12" rx="1" fill="var(--mk-primary)" opacity="0.6" />
+      <rect x="102" y="154" width="2" height="18" rx="1" fill="var(--mk-primary)" opacity="0.6" />
+
+      <rect x="196" y="42" width="206" height="44" rx="10" fill="#fff" stroke="var(--mk-N300)" />
+      <rect x="210" y="58" width="110" height="6" rx="3" fill="var(--mk-N300)" />
+      <rect x="210" y="68" width="74" height="5" rx="2.5" fill="var(--mk-N200)" />
+
+      <rect x="196" y="98" width="206" height="44" rx="10" fill="#fff" stroke="var(--mk-N300)" />
+      <rect x="210" y="114" width="42" height="5" rx="2.5" fill="var(--mk-N300)" />
+      <g>
+        <rect x="262" y="111" width="3" height="16" rx="1.5" fill="var(--mk-primary)" />
+        <rect x="271" y="107" width="3" height="24" rx="1.5" fill="var(--mk-primary)" opacity="0.8" />
+        <rect x="280" y="103" width="3" height="32" rx="1.5" fill="var(--mk-primary)" />
+        <rect x="289" y="108" width="3" height="22" rx="1.5" fill="var(--mk-primary)" opacity="0.8" />
+        <rect x="298" y="104" width="3" height="30" rx="1.5" fill="var(--mk-primary)" />
+        <rect x="307" y="110" width="3" height="18" rx="1.5" fill="var(--mk-primary)" opacity="0.8" />
+        <rect x="316" y="114" width="3" height="10" rx="1.5" fill="var(--mk-primary)" />
+        <rect x="325" y="108" width="3" height="22" rx="1.5" fill="var(--mk-primary)" opacity="0.6" />
+        <rect x="334" y="112" width="3" height="14" rx="1.5" fill="var(--mk-primary)" opacity="0.4" />
+        <rect x="343" y="116" width="3" height="6" rx="1.5" fill="var(--mk-primary)" opacity="0.3" />
+      </g>
+
+      <rect x="196" y="154" width="150" height="36" rx="10" fill="rgb(var(--mk-primary-rgb) / 12%)" />
+      <circle cx="220" cy="172" r="8" fill="var(--mk-primary)" />
+      <rect x="236" y="167" width="98" height="4" rx="2" fill="var(--mk-primary)" opacity="0.5" />
+      <rect x="236" y="176" width="66" height="4" rx="2" fill="var(--mk-primary)" opacity="0.3" />
+      <rect x="356" y="158" width="46" height="28" rx="8" fill="#fff" stroke="var(--mk-N300)" />
+      <rect x="366" y="167" width="4" height="10" rx="2" fill="var(--mk-primary)" />
+      <rect x="375" y="164" width="4" height="16" rx="2" fill="var(--mk-primary)" />
+      <rect x="384" y="168" width="4" height="8" rx="2" fill="var(--mk-primary)" />
+    </svg>
   );
 }
 

@@ -37,6 +37,7 @@ export function migrate(db: DatabaseSync): void {
       api_key_enc TEXT,
       default_model TEXT,
       extra_json TEXT,
+      provider_type TEXT NOT NULL DEFAULT 'chat',
       created_at TEXT NOT NULL,
       updated_at TEXT NOT NULL
     );
@@ -167,4 +168,12 @@ export function migrate(db: DatabaseSync): void {
     );
     CREATE INDEX IF NOT EXISTS idx_agent_keys_agent ON agent_keys(agent_id);
   `);
+
+  // Additive migrations for databases created before a column existed.
+  const llmCols = (db.prepare("PRAGMA table_info(llm_providers)").all() as Array<{ name: string }>).map((c) => c.name);
+  if (!llmCols.includes("provider_type")) {
+    db.exec("ALTER TABLE llm_providers ADD COLUMN provider_type TEXT NOT NULL DEFAULT 'chat'");
+    // Providers already referenced by a knowledge base are embedding providers.
+    db.exec("UPDATE llm_providers SET provider_type='embedding' WHERE id IN (SELECT embedding_provider_id FROM knowledge_bases WHERE embedding_provider_id IS NOT NULL)");
+  }
 }

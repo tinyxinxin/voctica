@@ -39,38 +39,41 @@ export function Avatars() {
 
   return (
     <div>
-      <div className="card">
-        <div className="card-head">
-          <div className="card-title">
-            <span className="icon-badge"><Icon name="avatar" size={16} /></span>
-            <div><h3>{t("avatars.title")}</h3><div className="card-sub">{t("avatars.subtitle")}</div></div>
-          </div>
+      <div className="list-head">
+        <div>
+          <h4>{t("avatars.title")}</h4>
+          <p className="list-sub">{t("avatars.subtitle")}</p>
+        </div>
+        <div className="list-head-actions">
           <button className="btn primary" onClick={() => { setCreating(true); setMsg({ text: "", kind: "ok" }); }}><Icon name="plus" size={16} /> {t("avatars.new")}</button>
         </div>
-        {msg.text && <div className={`alert ${msg.kind}`}><Icon name={msg.kind === "ok" ? "info" : "alert"} size={15} /><span>{msg.text}</span></div>}
-        {items.length === 0 ? (
-          <div className="empty"><div className="empty-icon"><Icon name="avatar" size={22} /></div>{t("avatars.empty")}</div>
-        ) : (
-          <div className="avatar-grid">
-            {items.map((a) => (
-              <div key={a.id} className="avatar-card">
-                <div className="ac-cover" style={{ background: a.keyColor ? `${a.keyColor}22` : undefined }}>
-                  {a.coverUrl ? <img src={a.coverUrl} alt="" /> : <Icon name="avatar" size={36} />}
+      </div>
+      {msg.text && <div className={`alert ${msg.kind}`}><Icon name={msg.kind === "ok" ? "info" : "alert"} size={15} /><span>{msg.text}</span></div>}
+      {items.length === 0 ? (
+        <div className="empty"><div className="empty-icon"><Icon name="avatar" size={22} /></div>{t("avatars.empty")}</div>
+      ) : (
+        <div className="entity-grid">
+          {items.map((a) => (
+            <div key={a.id} className="entity-card" style={{ padding: 0, overflow: "hidden" }}>
+              <div className="ac-cover" style={{ background: a.keyColor ? `${a.keyColor}22` : undefined, height: 148 }}>
+                {a.coverUrl ? <img src={a.coverUrl} alt="" /> : <Icon name="avatar" size={36} />}
+              </div>
+              <div style={{ padding: "12px 16px 14px", display: "flex", flexDirection: "column", gap: 8 }}>
+                <div className="entity-card-title">
+                  <div className="name" title={a.name}>{a.name}</div>
+                  <div className="sub">{t("avatars.idleLabel", { value: dimText(a.idle) })}</div>
+                  <div className="sub">{t("avatars.talkingLabel", { value: dimText(a.talking) })}</div>
                 </div>
-                <div className="ac-body">
-                  <div className="ac-name">{a.name}</div>
-                  <div className="ac-meta">{t("avatars.idleLabel", { value: dimText(a.idle) })}</div>
-                  <div className="ac-meta">{t("avatars.talkingLabel", { value: dimText(a.talking) })}</div>
-                  <div className="row" style={{ marginTop: 10 }}>
-                    <button className="btn ghost small" onClick={() => setSelected(a)}><Icon name="upload" size={13} /> {t("avatars.uploadPreview")}</button>
-                    <button className="btn danger-ghost small" onClick={async () => { await api.del(`/api/avatars/${a.id}`); load(); if (selected?.id === a.id) setSelected(null); }}><Icon name="trash" size={13} /></button>
-                  </div>
+                <div className="entity-card-actions hover-actions" style={{ paddingTop: 6 }}>
+                  <button className="btn primary small" onClick={() => setSelected(a)}><Icon name="upload" size={13} /> {t("avatars.uploadPreview")}</button>
+                  <span className="grow" />
+                  <button className="btn danger-ghost small" title={t("common.delete")} onClick={async () => { await api.del(`/api/avatars/${a.id}`); load(); if (selected?.id === a.id) setSelected(null); }}><Icon name="trash" size={13} /></button>
                 </div>
               </div>
-            ))}
-          </div>
-        )}
-      </div>
+            </div>
+          ))}
+        </div>
+      )}
 
       {selected && <AvatarEditor avatar={selected} onRefresh={() => refresh(selected.id)} />}
 

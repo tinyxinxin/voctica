@@ -84,19 +84,53 @@ export function Agents() {
 
   return (
     <div>
-      <div className="card" style={{ padding: 14 }}>
-        <div className="row" style={{ justifyContent: "space-between" }}>
-          <div className="chips">
-            {items.length === 0 && <span className="muted" style={{ padding: "4px 2px" }}>{t("agents.empty")}</span>}
-            {items.map((a) => (
-              <button key={a.id} className={`chip ${selected?.id === a.id ? "active" : ""}`} onClick={() => pick(a)}>
-                <span className="chip-dot" />{a.name}
-              </button>
-            ))}
-          </div>
+      <div className="list-head">
+        <div>
+          <h4>{t("agents.listTitle")}</h4>
+          <p className="list-sub">{t("agents.listSubtitle")}</p>
+        </div>
+        <div className="list-head-actions">
           <button className="btn primary" onClick={create}><Icon name="plus" size={16} /> {t("agents.new")}</button>
         </div>
       </div>
+      {items.length === 0 ? (
+        <div className="empty">
+          <div className="empty-icon"><Icon name="agent" size={22} /></div>
+          {t("agents.empty")}
+          <button className="btn primary small" onClick={create}><Icon name="plus" size={14} /> {t("agents.new")}</button>
+        </div>
+      ) : (
+        <div className="entity-grid">
+          {items.map((a) => {
+            const llm = llms.find((l) => l.id === a.llmProviderId);
+            const avatar = avatars.find((x) => x.id === a.avatarId);
+            const kbCount = (a.kbIds ?? []).length;
+            return (
+              <div key={a.id} className={`entity-card ${selected?.id === a.id ? "is-selected" : ""}`} onClick={() => pick(a)}>
+                <div className="entity-card-head">
+                  <div className="entity-card-icon"><Icon name="agent" size={18} /></div>
+                  <div className="entity-card-title">
+                    <div className="name" title={a.name}>{a.name}</div>
+                    <div className="sub" title={llm ? llm.name : t("agents.noModel")}>{llm ? llm.name : t("agents.noModel")}</div>
+                  </div>
+                  <span className={`tag ${a.status === "published" ? "ok" : ""}`}><span className="dot" />{a.status === "published" ? t("agents.statusPublished") : t("agents.statusDraft")}</span>
+                </div>
+                <div className="entity-card-desc">{a.systemPrompt || a.description || t("agents.noPrompt")}</div>
+                <div className="entity-card-meta">
+                  <span className="meta-pill"><Icon name="knowledge" size={12} /> {t("agents.metaKbs", { n: kbCount })}</span>
+                  <span className="meta-pill"><Icon name="avatar" size={12} /> {avatar ? avatar.name : t("agents.metaNoAvatar")}</span>
+                  {a.updatedAt ? <span className="meta-pill">{new Date(a.updatedAt).toLocaleDateString(locale)}</span> : null}
+                </div>
+                <div className="entity-card-actions hover-actions">
+                  <button className="btn soft small" onClick={(e) => { e.stopPropagation(); pick(a); }}><Icon name="edit" size={13} /> {t("common.edit")}</button>
+                  <span className="grow" />
+                  <button className="btn danger-ghost small" title={t("common.delete")} onClick={async (e) => { e.stopPropagation(); await api.del(`/api/agents/${a.id}`); if (selected?.id === a.id) setSelected(null); load(); }}><Icon name="trash" size={13} /></button>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
 
       {selected && (
         <>

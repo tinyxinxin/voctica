@@ -88,45 +88,54 @@ export function Knowledge() {
   return (
     <div>
       <div className="stats">
-        <div className="stat"><div className="stat-icon"><Icon name="layers" size={20} /></div><div><div className="stat-value">{kbs.length}</div><div className="stat-label">{t("kb.stat.kbs")}</div></div></div>
-        <div className="stat"><div className="stat-icon"><Icon name="file" size={20} /></div><div><div className="stat-value">{totalDocs}</div><div className="stat-label">{t("kb.stat.docs")}</div></div></div>
-        <div className="stat"><div className="stat-icon"><Icon name="knowledge" size={20} /></div><div><div className="stat-value">{totalChunks}</div><div className="stat-label">{t("kb.stat.chunks")}</div></div></div>
-        <div className="stat"><div className="stat-icon"><Icon name="sparkles" size={20} /></div><div><div className="stat-value">{llms.length}</div><div className="stat-label">{t("kb.stat.providers")}</div></div></div>
+        <div className="stat"><div className="stat-text"><div className="stat-label">{t("kb.stat.kbs")}</div><div className="stat-value">{kbs.length}</div></div><div className="stat-icon"><Icon name="layers" size={22} /></div></div>
+        <div className="stat"><div className="stat-text"><div className="stat-label">{t("kb.stat.docs")}</div><div className="stat-value">{totalDocs}</div></div><div className="stat-icon"><Icon name="file" size={22} /></div></div>
+        <div className="stat"><div className="stat-text"><div className="stat-label">{t("kb.stat.chunks")}</div><div className="stat-value">{totalChunks}</div></div><div className="stat-icon"><Icon name="knowledge" size={22} /></div></div>
+        <div className="stat"><div className="stat-text"><div className="stat-label">{t("kb.stat.providers")}</div><div className="stat-value">{llms.length}</div></div><div className="stat-icon"><Icon name="sparkles" size={22} /></div></div>
       </div>
 
-      <div className="card">
-        <div className="card-head">
-          <div className="card-title">
-            <span className="icon-badge"><Icon name="knowledge" size={16} /></span>
-            <div><h3>{t("kb.title")}</h3><div className="card-sub">{t("kb.subtitle")}</div></div>
-          </div>
+      <div className="list-head">
+        <div>
+          <h4>{t("kb.title")}</h4>
+          <p className="list-sub">{t("kb.subtitle")}</p>
+        </div>
+        <div className="list-head-actions">
           <button className="btn primary" onClick={() => setCreating(true)}><Icon name="plus" size={16} /> {t("kb.new")}</button>
         </div>
-        {msg.text && <div className={`alert ${msg.kind}`}><Icon name={msg.kind === "ok" ? "info" : "alert"} size={15} /><span>{msg.text}</span></div>}
-        <div className="table-wrap">
-          <table>
-            <thead><tr><th>{t("kb.col.name")}</th><th>{t("kb.col.docs")}</th><th>{t("kb.col.chunks")}</th><th>{t("kb.col.embedModel")}</th><th>{t("kb.col.updated")}</th><th style={{ width: 180 }}>{t("kb.col.ops")}</th></tr></thead>
-            <tbody>
-              {kbs.length === 0 && (
-                <tr><td colSpan={6}><div className="empty"><div className="empty-icon"><Icon name="knowledge" size={22} /></div>{t("kb.empty")}</div></td></tr>
-              )}
-              {kbs.map((kb) => (
-                <tr key={kb.id} style={{ background: selected === kb.id ? "var(--brand-50)" : undefined }}>
-                  <td><strong>{kb.name}</strong>{kb.description ? <div className="muted">{kb.description}</div> : null}</td>
-                  <td>{kb.docs}</td><td>{kb.chunks}</td>
-                  <td className="muted">{kb.embeddingModel ?? t("kb.embedNotSet")}</td>
-                  <td className="muted">{fmtDate(kb.updatedAt)}</td>
-                  <td className="actions">
-                    <button className="btn ghost small" onClick={() => { setSelected(kb.id); setHits([]); setMsg({ text: "", kind: "ok" }); }}><Icon name="eye" size={13} /> {t("kb.manage")}</button>
-                    <button className="btn ghost small" onClick={() => setEditKb({ ...kb })}><Icon name="edit" size={13} /></button>
-                    <button className="btn danger-ghost small" onClick={async () => { await api.del(`/api/knowledge-bases/${kb.id}`); load(); if (selected === kb.id) setSelected(null); }}><Icon name="trash" size={13} /></button>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
       </div>
+      {msg.text && <div className={`alert ${msg.kind}`}><Icon name={msg.kind === "ok" ? "info" : "alert"} size={15} /><span>{msg.text}</span></div>}
+      {kbs.length === 0 ? (
+        <div className="empty"><div className="empty-icon"><Icon name="knowledge" size={22} /></div>{t("kb.empty")}</div>
+      ) : (
+        <div className="entity-grid">
+          {kbs.map((kb) => {
+            const embProvider = llms.find((l) => l.id === kb.embeddingProviderId);
+            return (
+              <div key={kb.id} className={`entity-card ${selected === kb.id ? "is-selected" : ""}`} onClick={() => { setSelected(kb.id); setHits([]); setMsg({ text: "", kind: "ok" }); }}>
+                <div className="entity-card-head">
+                  <div className="entity-card-icon"><Icon name="knowledge" size={18} /></div>
+                  <div className="entity-card-title">
+                    <div className="name" title={kb.name}>{kb.name}</div>
+                    <div className="sub" title={embProvider ? `${embProvider.name} · ${kb.embeddingModel ?? "—"}` : t("kb.noEmbedding")}>{embProvider ? `${embProvider.name} · ${kb.embeddingModel ?? "—"}` : t("kb.noEmbedding")}</div>
+                  </div>
+                </div>
+                <div className="entity-card-desc">{kb.description || t("kb.noDesc")}</div>
+                <div className="entity-card-meta">
+                  <span className="meta-pill"><Icon name="file" size={12} /> {t("kb.metaDocs", { n: kb.docs ?? 0 })}</span>
+                  <span className="meta-pill"><Icon name="layers" size={12} /> {t("kb.metaChunks", { n: kb.chunks ?? 0 })}</span>
+                  <span className="meta-pill">{fmtDate(kb.updatedAt)}</span>
+                </div>
+                <div className="entity-card-actions hover-actions">
+                  <button className="btn primary small" onClick={(e) => { e.stopPropagation(); setSelected(kb.id); setHits([]); setMsg({ text: "", kind: "ok" }); }}><Icon name="eye" size={13} /> {t("kb.manage")}</button>
+                  <button className="btn ghost small" title={t("common.edit")} onClick={(e) => { e.stopPropagation(); setEditKb({ ...kb }); }}><Icon name="edit" size={13} /></button>
+                  <span className="grow" />
+                  <button className="btn danger-ghost small" title={t("common.delete")} onClick={async (e) => { e.stopPropagation(); await api.del(`/api/knowledge-bases/${kb.id}`); load(); if (selected === kb.id) setSelected(null); }}><Icon name="trash" size={13} /></button>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
 
       {selected && selectedKb && (
         <>
@@ -213,8 +222,9 @@ export function Knowledge() {
                 placeholder={t("kb.field.embedNone")}
                 nullable
                 emptyOptionLabel={t("kb.field.embedNone")}
-                options={llms.map((l) => ({ value: l.id, label: l.name }))}
+                options={llms.filter((l) => l.type === "embedding").map((l) => ({ value: l.id, label: l.name }))}
               />
+              <span className="hint">{t("kb.field.embedProviderHint")}</span>
             </div>
             <div className="field"><label>{t("kb.field.embedModel")}</label><input value={form.embeddingModel} onChange={(e) => setForm({ ...form, embeddingModel: e.target.value })} /></div>
           </div>
