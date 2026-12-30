@@ -2,8 +2,12 @@ import React, { useEffect, useState } from "react";
 import { api } from "./api.js";
 import { Providers } from "./pages/Providers.js";
 import { Knowledge } from "./pages/Knowledge.js";
+import { KnowledgeDetail } from "./pages/KnowledgeDetail.js";
 import { Avatars } from "./pages/Avatars.js";
+import { AvatarDetail } from "./pages/AvatarDetail.js";
 import { Agents } from "./pages/Agents.js";
+import { AgentDetail } from "./pages/AgentDetail.js";
+import { useHashRoute } from "./router.js";
 import { Icon, type IconName } from "./components/Icon.js";
 import { LogoMark } from "./components/Logo.js";
 import { I18nProvider, LangSwitch, useI18n } from "./i18n.js";
@@ -30,9 +34,9 @@ function useTheme(): [string, () => void] {
 
 function Shell() {
   const [user, setUser] = useState<any>(undefined);
-  const [page, setPage] = useState<Page>("agents");
   const [theme, toggleTheme] = useTheme();
   const { t } = useI18n();
+  const { route, navigate, back } = useHashRoute();
 
   useEffect(() => {
     api.get("/api/me").then((r) => setUser(r.user)).catch(() => setUser(null));
@@ -43,8 +47,13 @@ function Shell() {
   }
   if (!user) return <Login onLogin={setUser} />;
 
+  const page = route.section;
   const current = NAV.find((n) => n.id === page)!;
   const initial = (user.username || "U").slice(0, 1).toUpperCase();
+  const detail = route.id;
+
+  const open = (section: Page, id: string) => navigate(`${section}/${id}`);
+  const goList = () => navigate(page);
 
   return (
     <div className="app">
@@ -72,7 +81,7 @@ function Shell() {
         <nav className="side">
           <div className="side-label">{t("nav.workspace")}</div>
           {NAV.map((n) => (
-            <a key={n.id} className={`nav ${page === n.id ? "active" : ""}`} onClick={() => setPage(n.id)}>
+            <a key={n.id} className={`nav ${page === n.id ? "active" : ""}`} onClick={() => navigate(n.id)}>
               <Icon name={n.icon} size={18} />
               <span>{t(n.labelKey)}</span>
             </a>
@@ -88,9 +97,9 @@ function Shell() {
             </div>
             <div className="page-body">
               {page === "providers" && <Providers />}
-              {page === "knowledge" && <Knowledge />}
-              {page === "avatars" && <Avatars />}
-              {page === "agents" && <Agents />}
+              {page === "knowledge" && (detail ? <KnowledgeDetail id={detail} onBack={goList} /> : <Knowledge onOpen={(id) => open("knowledge", id)} />)}
+              {page === "avatars" && (detail ? <AvatarDetail id={detail} onBack={goList} /> : <Avatars onOpen={(id) => open("avatars", id)} />)}
+              {page === "agents" && (detail ? <AgentDetail id={detail} onBack={goList} /> : <Agents onOpen={(id) => open("agents", id)} />)}
             </div>
           </div>
         </main>
