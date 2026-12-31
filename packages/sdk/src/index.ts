@@ -219,7 +219,7 @@ export class Voctica {
     }
 
     this.avatar = new AvatarPlayer(this.root.querySelector(".voc-stage") as HTMLElement, { idle: av?.idle ?? null, talking: av?.talking ?? null, coverUrl: av?.coverUrl ?? null });
-    this.renderer = new ChromaKeyRenderer(this.canvas, { keyColor: av?.keyColor ?? "#00B140", threshold: av?.chroma?.threshold ?? 0.24, feather: av?.chroma?.feather ?? 0.1, despill: av?.chroma?.despill ?? 0.85 });
+    this.renderer = new ChromaKeyRenderer(this.canvas, { keyColor: av?.keyColor ?? "#00B140", threshold: av?.chroma?.threshold ?? 0.5, feather: av?.chroma?.feather ?? 0.1, despill: av?.chroma?.despill ?? 0.85 });
     const fit = () => {
       const stage = this.root.querySelector(".voc-stage") as HTMLElement;
       const rect = stage.getBoundingClientRect();
@@ -228,7 +228,12 @@ export class Voctica {
       const ratio = src && src.videoWidth && src.videoHeight ? src.videoWidth / src.videoHeight : 9 / 16;
       const w = Math.max(200, Math.round(rect.width * Math.min(2, devicePixelRatio || 1)));
       const h = Math.round(w / ratio);
-      this.renderer.resize(w, h);
+      // Render at least at the source video's native resolution (capped) so
+      // the chroma key cuts edges on real pixels instead of upscaled ones.
+      const minW = Math.min(1440, src && src.videoWidth ? src.videoWidth : 0);
+      const cw = Math.max(w, Math.min(minW, 1440));
+      const ch = Math.round(cw / ratio);
+      this.renderer.resize(cw, ch);
     };
     fit();
     window.addEventListener("resize", fit);

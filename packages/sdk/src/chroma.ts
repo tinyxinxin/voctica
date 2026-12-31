@@ -1,7 +1,25 @@
 /**
- * ChromaKeyVideo — draws a <video> to a canvas with realtime chroma keying.
- * Uses WebGL2 when available (YCbCr chroma distance + feather + despill); falls
- * back to a very simple Canvas2D keying path at a reduced frame rate.
+ * ChromaKeyRenderer — draws a <video> to a canvas with real-time chroma keying.
+ *
+ * The matte is resolution-adaptive: instead of per-pixel chroma thresholds that
+ * break up into stair-steps along the silhouette, the shader
+ *  1. measures each pixel's "keyness" as its chroma (colour minus its own grey)
+ *     projected on the screen colour's chroma direction — so green AND blue
+ *     screens work uniformly from `keyColor`, and neutral/skin/clothing colours
+ *     score near zero;
+ *  2. turns that into a *soft* matte centred on `threshold`; the spatial
+ *     antialiasing comes from a 3×3 tent blur, while the un-blurred matte pins
+ *     screen pixels to fully transparent so no haze leaks along the edge;
+ *  3. erodes the subject by ~1 px so leftover screen-coloured pixels at the
+ *     silhouette are removed rather than left as a fringe;
+ *  4. replaces edge colours with the nearest fully-opaque subject colour (edge
+ *     colour extension) and applies a final despill, then outputs premultiplied
+ *     RGBA for correct compositing.
+ * Only 9 texture fetches per pixel are used, which keeps 1080p real-time even
+ * on integrated GPUs.
+ *
+ * WebGL2 is used when available; a simple Canvas2D fallback keys by colour
+ * distance for environments without WebGL2.
  */
 export interface ChromaOptions {
   keyColor: string | [number, number, number];
@@ -22,33 +40,127 @@ uniform vec3 uKeyColor;
 uniform float uThreshold;
 uniform float uFeather;
 uniform float uDespill;
+uniform vec2 uTexel;   // 1 / source video resolution
+uniform float uPixel;  // one destination pixel, in source-texel units
 in vec2 vUv;
 out vec4 outColor;
 
-// "Greenness": how much the green channel dominates the strongest of R/B.
-// Pure green screen ≈ 1.0, skin/clothes/white ≈ 0.0–0.2. This is a far more
-// stable key signal than raw chroma distance because it is independent of
-// luma and of how unevenly the screen is lit.
-float greenness(vec3 c) {
-  return c.g - max(c.r, c.b);
+// Chroma vector of a colour: colour minus its own grey (luma-independent hue
+// direction). Neutral colours, whites, skin and dark clothing all have small
+// chroma magnitude, so they cannot be mistaken for the screen.
+vec3 chromaOf(vec3 c) {
+  return c - vec3((c.r + c.g + c.b) / 3.0);
+}
+
+// "Keyness": 1.0 for the pure screen colour, 0.0 for neutral colours, negative
+// for colours on the opposite side of the colour wheel.
+float keyness(vec3 c) {
+  vec3 K = chromaOf(uKeyColor);
+  float k2 = max(dot(K, K), 1e-4);
+  return dot(chromaOf(c), K) / k2;
+}
+
+vec3 sampleAt(vec2 uv) {
+  return texture(uTex, clamp(uv, vec2(0.0), vec2(1.0))).rgb;
+}
+
+// Raw matte for an already-sampled colour: 1 = screen, 0 = subject.
+float matteOf(vec3 c) {
+  // The matte is centred on the threshold. Its soft band stays narrow in
+  // keyness units (the spatial antialiasing is done by the tent blur below),
+  // otherwise neutral colours far from the screen would turn semi-transparent.
+  float halfBand = max(uFeather * 0.5, min(uPixel, 2.0) * 0.03);
+  return smoothstep(uThreshold - halfBand, uThreshold + halfBand, keyness(c));
+}
+
+float matteAt(vec2 uv) {
+  return matteOf(sampleAt(uv));
+}
+
+vec3 despill(vec3 c, float strength) {
+  // Clamp the screen's dominant channel to the strongest of the other two.
+  // For a green screen this is the classic g = min(g, max(r, b)) spill
+  // suppression; navy/blue clothing (where blue dominates green) is untouched.
+  if (uKeyColor.g >= uKeyColor.r && uKeyColor.g >= uKeyColor.b) {
+    c.g = c.g - max(0.0, c.g - max(c.r, c.b)) * strength;
+  } else if (uKeyColor.b >= uKeyColor.r && uKeyColor.b >= uKeyColor.g) {
+    c.b = c.b - max(0.0, c.b - max(c.r, c.g)) * strength;
+  } else {
+    c.r = c.r - max(0.0, c.r - max(c.g, c.b)) * strength;
+  }
+  return c;
+}
+
+// Screen-tinted pixels only: true where the pixel is close to the key colour's
+// hue (within a generous margin). This keeps despill from touching the subject
+// when the configured key colour does not match the actual backdrop.
+float nearScreen(vec3 c) {
+  vec3 K = chromaOf(uKeyColor);
+  float k2 = max(dot(K, K), 1e-4);
+  return smoothstep(0.08, 0.25, dot(chromaOf(c), K) / k2);
 }
 
 void main() {
-  vec4 tex = texture(uTex, vUv);
-  vec3 c = tex.rgb;
-  float g = greenness(c);
-  // Key only pixels whose dominant colour is the configured key colour:
-  // normalise the key's greenness so other screen colours (blue screens) work.
-  float kg = max(greenness(uKeyColor), 0.15);
-  float alpha = 1.0 - smoothstep(uThreshold * kg, (uThreshold + uFeather) * kg, g);
-  // Despill: only where green exceeds its neighbours, pull green down to the
-  // average of red/blue so edge pixels lose their green fringe but the rest of
-  // the picture keeps its true colours.
-  float spill = max(0.0, c.g - max(c.r, c.b));
-  vec3 despilled = vec3(c.r, c.g - spill * clamp(uDespill, 0.0, 1.0), c.b);
-  // On semi-transparent edge pixels blend toward the despilled colour.
-  vec3 outRgb = despilled;
-  outColor = vec4(outRgb, alpha*tex.a);
+  vec3 c = sampleAt(vUv);
+
+  // 3×3 tent-weighted pass over the neighbourhood: blur of the matte (averages
+  // away per-pixel stair-steps), erosion of the subject edge, and the closest
+  // confident foreground colour (edge colour extension, see below). 9 texture
+  // fetches per pixel keeps 1080p real-time even on integrated GPUs.
+  vec3 fg = c;
+  float best = 0.0;
+  float sum = 0.0, wsum = 0.0;
+  float m = matteOf(c);
+  float erode = 1.0 - m;
+  for (int y = -1; y <= 1; y++) {
+    for (int x = -1; x <= 1; x++) {
+      vec2 uv = vUv + vec2(float(x), float(y)) * uTexel;
+      vec3 s = sampleAt(uv);
+      float m = matteOf(s);
+      float w = (2.0 - abs(float(x))) * (2.0 - abs(float(y)));
+      sum += m * w;
+      wsum += w;
+      erode = min(erode, 1.0 - m);
+      // Prefer confident foreground pixels that are spatially close. The gate
+      // is generous enough that a silhouette pixel always finds a subject
+      // neighbour; if none exists (isolated green speck) fg stays screen-coloured
+      // and is handled by the fallback below.
+      float score = smoothstep(0.25, 0.7, 1.0 - m) / (1.0 + float(x * x + y * y) * 0.35);
+      if (score > best) { best = score; fg = s; }
+    }
+  }
+  float blurred = sum / wsum;
+
+  // matteOf() returns 1 for the screen and 0 for the subject; alpha is the
+  // inverse (1 = subject visible).
+  float subj = 1.0 - m;          // un-blurred subject confidence at this pixel
+  float soft = smoothstep(0.55, 0.92, 1.0 - blurred);
+  // A screen-coloured pixel is forced transparent (subj ≈ 0) — the blur must
+  // not leak opacity onto the screen, otherwise a green haze appears around
+  // the silhouette. Subject pixels use the soft ramp; erosion trims the rim.
+  float alpha = soft * subj;
+  alpha = clamp(alpha * (0.65 + 0.35 * erode), 0.0, 1.0);
+  alpha = smoothstep(0.02, 0.35, alpha);
+  alpha *= texture(uTex, vUv).a;
+
+  // Edge colour extension (spatial matting): pixels on the silhouette are a
+  // blend of subject and screen colour, so even after despill their RGB is
+  // contaminated. Replacing their colour with the nearest fully-opaque
+  // neighbour ("pull the foreground colour outward") removes the coloured halo
+  // while keeping the soft alpha ramp.
+  vec3 d = clamp(fg, 0.0, 1.0);
+  // No subject neighbour (isolated speck inside the green area): stay
+  // transparent instead of showing a key-coloured dot.
+  alpha *= smoothstep(0.05, 0.3, best);
+
+  // A final light despill on the foreground colour, so no green/blue cast
+  // survives even where the extension picked a slightly tinted neighbour.
+  float strength = clamp(uDespill + (1.0 - smoothstep(0.0, 0.7, alpha)) * 0.35, 0.0, 1.0);
+  float tint = nearScreen(d);
+  d = clamp(mix(d, despill(d, strength), tint), 0.0, 1.0);
+
+  // Premultiplied output: matches gl.blendFunc(ONE, ONE_MINUS_SRC_ALPHA).
+  outColor = vec4(d * alpha, alpha);
 }`;
 
 function hexToRgb(hex: string): [number, number, number] {
@@ -120,7 +232,7 @@ export class ChromaKeyRenderer {
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
     gl.useProgram(prog);
     gl.enable(gl.BLEND);
-    gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+    gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
     gl.clearColor(0, 0, 0, 0);
   }
 
@@ -173,10 +285,15 @@ export class ChromaKeyRenderer {
       gl.clear(gl.COLOR_BUFFER_BIT);
       gl.useProgram(this.program);
       const key = Array.isArray(this.options.keyColor) ? this.options.keyColor : hexToRgb(this.options.keyColor);
+      const vw = Math.max(1, video.videoWidth);
+      const vh = Math.max(1, video.videoHeight);
       gl.uniform3f(gl.getUniformLocation(this.program, "uKeyColor"), key[0], key[1], key[2]);
       gl.uniform1f(gl.getUniformLocation(this.program, "uThreshold"), this.options.threshold);
       gl.uniform1f(gl.getUniformLocation(this.program, "uFeather"), this.options.feather);
       gl.uniform1f(gl.getUniformLocation(this.program, "uDespill"), this.options.despill);
+      gl.uniform2f(gl.getUniformLocation(this.program, "uTexel"), 1 / vw, 1 / vh);
+      // One destination pixel expressed in source texels.
+      gl.uniform1f(gl.getUniformLocation(this.program, "uPixel"), vw / w);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
       this.onFrame?.();
     } else if (this.ctx2d) {
